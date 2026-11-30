@@ -223,14 +223,22 @@ class Nuban {
    * ]);
    * ```
    */
-  static getPossibleNubanBanks(
-    accountNumber: string,
-    banks: Bank[] = Nuban.banks
-  ): Bank[] {
-    return banks.filter((bank) =>
-      Nuban.isPossibleNubanBank(accountNumber, bank.code)
-    );
-  }
+    static getPossibleNubanBanks(
+      accountNumber: string,
+      banks: Bank[] = Nuban.banks
+    ): Bank[] {
+      if (
+        typeof accountNumber !== "string" ||
+        accountNumber.length !== NUBAN_LENGTH ||
+        !/^\d+$/.test(accountNumber)
+      ) {
+        return [];
+      }
+
+      return banks.filter((bank) =>
+        Nuban.isPossibleNubanBank(accountNumber, bank.code)
+      );
+    }
 
   /**
    * Get bank from slug, code or oldCode.
