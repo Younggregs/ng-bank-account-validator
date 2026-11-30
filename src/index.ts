@@ -459,14 +459,19 @@ class Nuban {
   /**
    * Generates a seed array for NUBAN validation based on CBN's algorithm
    * @param length - Length of the seed array to generate
-   * @returns Array of alternating numbers (3,7) based on the specified length
+   * @returns Array of repeating checksum weights (3, 7, 3)
    * @private
    *
    * @example
    * [3, 7, 3, 3, 7, 3, 3, 7, 3]
    */
   private static generateSeed(length: number): number[] {
-    return Array.from({ length }, (_, i) => (i % 2 ? 7 : 3));
+    const weights = [3, 7, 3];
+
+    return Array.from(
+      { length },
+      (_, i) => weights[i % weights.length]
+    );
   }
 
   /**
