@@ -531,9 +531,9 @@ class Nuban {
     // Step 2: Calculate Modulo 10 of your result i.e. the remainder after dividing by 10
     const modulo = cryptoSum % 10;
 
-    // Step 3. Subtract your result from 10 to get the Check Digit.
-    // Step 4. Subtract 1 to get Check Digit 9.
-    return 10 - modulo - 1;
+    // Step 3: Subtract the remainder from 10.
+    // Step 4: Use 0 if the resulting check digit is 10.
+    return (10 - modulo) % 10;
   }
 
   /**
