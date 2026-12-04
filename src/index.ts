@@ -296,6 +296,15 @@ class Nuban {
       }
 
       const data = await response.json();
+
+      if (
+        !data ||
+        typeof data.status !== "boolean" ||
+        typeof data.message !== "string"
+      ) {
+        throw new Error("Invalid Paystack response format");
+      }
+
       return this.validateApiResponse(data);
     } catch (error) {
       throw new Error(

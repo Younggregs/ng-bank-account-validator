@@ -56,5 +56,25 @@ describe("Nuban", () => {
       const result = await nuban.validateAccount("0123456789", "057");
       expect(result.status).toBe(false);
     });
+
+    it("should reject malformed Paystack response types", async () => {
+      (global.fetch as jest.Mock).mockResolvedValueOnce({
+        ok: true,
+        json: async () => ({
+          status: "success",
+          message: "Account details fetched",
+        }),
+      });
+
+      const result = await nuban.validateAccount(
+        "0123456789",
+        "057"
+      );
+
+      expect(result.status).toBe(false);
+      expect(result.message).toContain(
+        "Invalid Paystack response format"
+      );
+    });
   });
 });
