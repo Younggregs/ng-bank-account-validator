@@ -1,4 +1,4 @@
-import { Nuban, PaymentProvider } from "../src";
+import { Nuban, PaymentProvider, Bank } from "../src";
 
 // Mock fetch
 global.fetch = jest.fn();
@@ -57,4 +57,38 @@ describe("Nuban", () => {
       expect(result.status).toBe(false);
     });
   });
+
+  describe("getPossibleNubanBanks", () => {
+  const testBanks: Bank[] = [
+    {
+      id: 1,
+      slug: "test-bank",
+      name: "Test Bank",
+      code: "000011",
+    },
+  ];
+
+  it.each([
+    "",
+    "123456789",
+    "12345678901",
+    "012345678A",
+  ])("should reject malformed account number: %s", (accountNumber) => {
+    const result = Nuban.getPossibleNubanBanks(
+      accountNumber,
+      testBanks
+    );
+
+    expect(result).toEqual([]);
+  });
+
+  it("should reject an account with an incorrect check digit", () => {
+    const result = Nuban.getPossibleNubanBanks(
+      "0000014578",
+      testBanks
+    );
+
+    expect(result).toEqual([]);
+  });
+ });
 });
