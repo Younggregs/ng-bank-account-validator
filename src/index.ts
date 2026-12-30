@@ -274,15 +274,7 @@ class Nuban {
 
       const data = await response.json();
 
-      if (
-        !data ||
-        typeof data.status !== "boolean" ||
-        typeof data.message !== "string"
-      ) {
-        throw new Error("Invalid Paystack response format");
-      }
-
-      return this.validateApiResponse(data);
+      return this.validateApiResponse(data, accountNumber);
     } catch (error) {
       throw new Error(
         `Paystack API error: ${
@@ -320,7 +312,7 @@ class Nuban {
       }
 
       const data = await response.json();
-      return this.validateApiResponse(data);
+      return this.validateApiResponse(data, accountNumber);
     } catch (error) {
       throw new Error(
         `Flutterwave API error: ${
@@ -337,7 +329,7 @@ class Nuban {
    */
   private validateNuban(accountNumber: string): boolean {
     return Boolean(
-      accountNumber?.length === NUBAN_LENGTH && /^\d+$/.test(accountNumber)
+      typeof accountNumber === "string" && accountNumber.length === NUBAN_LENGTH && /^\d+$/.test(accountNumber)
     );
   }
 
@@ -347,27 +339,15 @@ class Nuban {
    * @returns boolean indicating if the bank code format is valid
    * @private
    *
-   * @example
-   * ```typescript
-   * // Paystack (exactly 3 digits)
-   * // Requires the old bank code
-   * validateBankCode('057', PaymentProvider.PAYSTACK); // true
-   * validateBankCode('000015', PaymentProvider.PAYSTACK); // false
-   *
-   * // Flutterwave (accepts 3 or 6 digits)
-   * // Accepts both the old and new bank codes.
-   * validateBankCode('057', PaymentProvider.FLUTTERWAVE); // true
-   * validateBankCode('000015', PaymentProvider.FLUTTERWAVE); // true
-   * ```
    */
   private validateBankCode(bankCode: string): boolean {
-    if (!bankCode?.length || !/^\d+$/.test(bankCode)) {
+    if (typeof bankCode !== "string" || !/^\d+$/.test(bankCode)) {
       return false;
     }
 
     switch (this.paymentProvider) {
       case PaymentProvider.PAYSTACK:
-        return bankCode.length === 3;
+        return true;
       case PaymentProvider.FLUTTERWAVE:
         return bankCode.length === 3 || bankCode.length === 6;
       default:
@@ -438,16 +418,46 @@ class Nuban {
    * @throws Will throw an error if the response format is invalid
    * @private
    */
-  private validateApiResponse(response: unknown): AccountValidationResponse {
+  private validateApiResponse(
+    response: unknown,
+    accountNumber: string
+  ): AccountValidationResponse {
+    const paystack = this.paymentProvider === PaymentProvider.PAYSTACK;
+    const provider = paystack ? "Paystack" : "Flutterwave";
+    const invalid = new Error(`Invalid ${provider} response format`);
+
     if (
-      typeof response === "object" &&
-      response !== null &&
-      "status" in response &&
-      "message" in response
+      !response || typeof response !== "object" ||
+      !("message" in response) || typeof response.message !== "string" ||
+      !response.message.trim() || !("status" in response)
     ) {
-      return response as AccountValidationResponse;
+      throw invalid;
     }
-    throw new Error("Invalid API response format");
+
+    const { status, message } = response;
+    if (status === (paystack ? false : "error")) {
+      return { status: false, message };
+    }
+    if (status !== (paystack ? true : "success") || !("data" in response)) {
+      throw invalid;
+    }
+
+    const { data } = response;
+    if (
+      !data || typeof data !== "object" ||
+      !("account_number" in data) || data.account_number !== accountNumber ||
+      !("account_name" in data) || typeof data.account_name !== "string" ||
+      !data.account_name.trim() ||
+      ("bank_code" in data && typeof data.bank_code !== "string")
+    ) {
+      throw invalid;
+    }
+
+    return {
+      status: true,
+      message,
+      data: { ...data, account_number: accountNumber, account_name: data.account_name },
+    };
   }
 
   /**

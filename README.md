@@ -18,7 +18,9 @@ A key advantage here is that you can swap payment providers and get the same res
 - Implements CBN's NUBAN algorithm
 - Includes a weighted list of popular Nigerian banks
 
-Note: For some reason Paystack do not validate banks with the new CBN bank codes of 6 digits. They still use the old code of 3 digits. With Paystack use Nuban.weightedBanks because it contains the old codes of 3 digits but the list of banks are limited.
+Use the bank code returned by your provider’s bank directory. Pass it as a string
+to preserve leading zeros. Paystack codes can vary in length, for example
+`057` and `50211`. Both providers return a boolean `status` through `validateAccount`.
 
 Meanwhile Flutterwave supports both, so choose wisely.
 
