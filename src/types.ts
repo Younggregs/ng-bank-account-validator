@@ -5,6 +5,8 @@ export interface Bank {
   slug: string;
   name: string;
   code: string; // Directory identifier
+  // Missing means unverified. Only explicit null means unsupported.
+  providerCodes?: Partial<Record<PaymentProvider, string | null>>;
   historicalReason?: "merged" | "revoked";
   nubanCode?: string; // Six-digit CBN checksum prefix
   oldCode?: string; // Old 3 Digit Codes.

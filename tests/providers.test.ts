@@ -52,7 +52,7 @@ it.each(["50211", "000123"])("passes Paystack code %s unchanged", async code => 
   );
 });
 
-it.each(["", " 057", "05x"])("rejects invalid Paystack code %j locally", async code => {
+it.each(["", " 057", "05&x"])("rejects invalid Paystack code %j locally", async code => {
   const client = new Nuban("test", PaymentProvider.PAYSTACK);
   const request = jest.spyOn(global, "fetch").mockRejectedValue(new Error());
   expect((await client.validateAccount(account, code)).status).toBe(false);
