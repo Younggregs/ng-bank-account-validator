@@ -4,6 +4,7 @@ import {
   NUBAN_SERIAL_CODE_LENGTH,
   VALIDATION_URL,
 } from "./constants";
+import { parseCardBin } from "./card-bin";
 import { NIGERIAN_BANKS } from "./constants/banks";
 import { WEIGHTED_NIGERIAN_BANKS } from "./constants/weighted-bank";
 import {
@@ -13,7 +14,6 @@ import {
   CardBinResponse,
   CardBrand,
   CardType,
-  FlutterwaveCardResponse,
   PaymentProvider,
 } from "./types";
 
@@ -119,7 +119,7 @@ class Nuban {
    * @param firstSixDigits - First 6 digits of the card number
    * @returns Promise<CardBinResponse> Card BIN information including brand, type, and issuing bank
    *
-   * @throws Will throw an error if the card BIN resolution fails
+   * Returns status false if the card BIN resolution fails.
    *
    * @example
    * ```typescript
@@ -142,7 +142,7 @@ class Nuban {
   async resolveCardBin(firstSixDigits: string): Promise<CardBinResponse> {
     try {
       // Validate input
-      if (!firstSixDigits?.match(/^\d{6}$/)) {
+      if (typeof firstSixDigits !== "string" || !/^\d{6}$/.test(firstSixDigits)) {
         return {
           status: false,
           message: "Invalid card BIN - must be exactly 6 digits",
@@ -163,17 +163,7 @@ class Nuban {
         throw new Error(`HTTP error! status: ${response.status}`);
       }
 
-      const resolvedResponse = await response.json();
-
-      return this.paymentProvider === PaymentProvider.FLUTTERWAVE
-        ? this.formatFlutterwaveCardBinResponse(resolvedResponse)
-        : ({
-            ...resolvedResponse,
-            data: {
-              ...resolvedResponse.data,
-              brand: resolvedResponse.data.brand.toUpperCase(),
-            },
-          } as CardBinResponse);
+      return parseCardBin(await response.json(), this.paymentProvider, firstSixDigits);
     } catch (error) {
       const errorMessage =
         error instanceof Error ? error.message : String(error);
@@ -354,62 +344,6 @@ class Nuban {
       default:
         return false;
     }
-  }
-
-  /**
-   * Formats Flutterwave's card BIN response to match the standard CardBinResponse interface
-   * @param response - Raw response from Flutterwave's card BIN API
-   * @returns CardBinResponse Formatted card BIN information
-   *
-   * @example
-   * ```typescript
-   * // Raw Flutterwave response
-   * const rawResponse = {
-   *   status: true,
-   *   message: "success",
-   *   data: {
-   *     issuing_country: "NIGERIA NG",
-   *     bin: "123456",
-   *     card_type: "DEBIT",
-   *     issuer_info: "VISA Access Bank"
-   *   }
-   * };
-   *
-   * const formatted = this.formatFlutterwaveCardBinResponse(rawResponse);
-   * // {
-   * //   status: true,
-   * //   message: "success",
-   * //   data: {
-   * //     bin: "123456",
-   * //     country_code: "NG",
-   * //     country_name: "NIGERIA",
-   * //     card_type: "DEBIT",
-   * //     brand: "VISA",
-   * //     bank: "Access Bank"
-   * //   }
-   * // }
-   * ```
-   */
-  private formatFlutterwaveCardBinResponse(
-    response: FlutterwaveCardResponse
-  ): CardBinResponse {
-    const [country_name, country_code] =
-      response.data.issuing_country.split(" ");
-    const [brand, ...bankParts] = response.data.issuer_info.split(" ");
-
-    const formattedResponse: CardBinResponse = {
-      ...response,
-      data: {
-        bin: response.data.bin,
-        country_code,
-        country_name,
-        card_type: response.data.card_type,
-        brand: brand as CardBrand,
-        bank: bankParts.join(" "),
-      },
-    };
-
-    return formattedResponse;
   }
 
   /**
