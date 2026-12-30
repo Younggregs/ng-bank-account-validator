@@ -30,6 +30,9 @@ jobs:
       - name: Build package
         run: npm run build
 
+      - name: Check emitted declarations without source aliases
+        run: npm run check:declarations
+
   test:
     name: Jest Tests
     runs-on: ubuntu-latest

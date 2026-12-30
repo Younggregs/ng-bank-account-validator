@@ -1,4 +1,4 @@
-import { Bank } from "@/src/types";
+import type { Bank } from "../types";
 
 export const WEIGHTED_NIGERIAN_BANKS: Bank[] = [
   {
