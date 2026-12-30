@@ -12,6 +12,7 @@
     "build": "tsc",
     "prepare": "npm run build",
     "test": "jest",
+    "test:coverage": "jest --coverage",
     "test:watch": "jest --watch"
   },
   "repository": {
