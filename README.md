@@ -16,7 +16,7 @@ A key advantage here is that you can swap payment providers and get the same res
 - Support for multiple payment providers (Paystack, Flutterwave)
 - TypeScript support with full type definitions
 - Implements CBN's NUBAN algorithm
-- Includes a weighted list of popular Nigerian banks
+- Rank banks using the bundled shortlist or your own preferences
 
 Use the bank code returned by your provider’s bank directory. Pass it as a string
 to preserve leading zeros. Paystack codes can vary in length, for example
@@ -141,18 +141,41 @@ or a five-digit OFI institution code with `9` (50547 becomes 950547).
 // Get all possible banks for an account number
 const possibleBanks = Nuban.getPossibleNubanBanks("0123456789");
 
-// Use weighted banks (most popular banks)
+// Limit candidates to the bundled shortlist
 const popularBanks = Nuban.getPossibleNubanBanks(
   "0123456789",
   Nuban.weightedBanks
 );
 
 // Create and use your own custom banks.
-const popularBanks = Nuban.getPossibleNubanBanks(
+const customMatches = Nuban.getPossibleNubanBanks(
   "0123456789",
   CustomArrayOfBanks
 );
 ```
+
+### Rank banks
+
+Use `Nuban.rankBanks()` for a directory picker, or pass checksum matches
+to rank only those candidates. The example uses fictional selection counts.
+
+```typescript
+const matches = Nuban.getPossibleNubanBanks("0000014579");
+const ranked = Nuban.rankBanks(matches, {
+  united_bank_for_africa: 42,
+  first_bank_of_nigeria: 17,
+  access_bank: 0,
+});
+const topTwo = ranked.slice(0, 2);
+```
+
+Higher scores come first. Each bank uses the first finite, nonnegative
+score from the slug override, its own `weight`, the bundled shortlist
+weight, then zero. Zero is an explicit override. The shortlist gives all
+members equal priority (1). Historical records sort last regardless of score.
+Ties preserve input order. The returned array shares the original bank
+objects. Ranking leaves the input unchanged and never changes checksum
+eligibility. Scores express display preferences and cannot confirm ownership.
 
 ### Get Bank
 
@@ -195,12 +218,13 @@ constructor(apiKey: string, paymentProvider: PaymentProvider, options?: NubanOpt
 - `validateAccount(accountNumber: string, bankCode: string, options?: RequestOptions): Promise<AccountValidationResponse>`
 - `resolveCardBin(firstSixDigits: string, options?: RequestOptions): Promise<CardBinResponse>`
 - `static getPossibleNubanBanks(accountNumber: string, banks?: Bank[]): Bank[]`
+- `static rankBanks(banks?: readonly Bank[], weightsBySlug?: Readonly<Record<string, number>>): Bank[]`
 - `static getBank(value: string, property: BankProperty): Bank | undefined`
 
 #### Static Properties
 
 - `banks: Bank[]` - Bundled bank directory including historical entries
-- `weightedBanks: Bank[]` - List of popular Nigerian banks
+- `weightedBanks: Bank[]` - Bundled shortlist with legacy identifiers
 
 ## Types
 

@@ -46,6 +46,16 @@ function isSignal(value: unknown): value is AbortSignal {
     "removeEventListener" in value && typeof value.removeEventListener === "function";
 }
 
+function hasBankFields(bank: Bank): boolean {
+  return (
+    bank !== null && typeof bank === "object" &&
+    Number.isSafeInteger(bank.id) &&
+    typeof bank.name === "string" && bank.name.trim() !== "" &&
+    typeof bank.slug === "string" && bank.slug.trim() !== "" &&
+    typeof bank.code === "string" && bank.code.trim() !== ""
+  );
+}
+
 function isAccountNumber(value: unknown): value is string {
   return typeof value === "string" && value.length === NUBAN_LENGTH && /^\d+$/.test(value);
 }
@@ -232,16 +242,46 @@ class Nuban {
     }
 
     return banks.filter((bank) =>
-      bank !== null && typeof bank === "object" &&
-      Number.isSafeInteger(bank.id) &&
-      typeof bank.name === "string" && bank.name.trim() !== "" &&
-      typeof bank.slug === "string" && bank.slug.trim() !== "" &&
-      typeof bank.code === "string" && bank.code.trim() !== "" &&
+      hasBankFields(bank) &&
       !bank.historicalReason &&
       typeof bank.nubanCode === "string" &&
       /^(?:000|9[0-9]{2})[0-9]{3}$/.test(bank.nubanCode) &&
       Nuban.isPossibleNubanBank(accountNumber, bank.nubanCode)
     );
+  }
+
+  /**
+   * Rank a directory or checksum matches without changing the input.
+   * Per-slug overrides take precedence over explicit and bundled weights.
+   * Equal scores retain input order. Historical banks always come last.
+   */
+  static rankBanks(
+    banks: readonly Bank[] = Nuban.banks,
+    weightsBySlug: Readonly<Record<string, number>> = {}
+  ): Bank[] {
+    if (!Array.isArray(banks)) return [];
+
+    const defaults = new Map(Nuban.weightedBanks.map(bank => [bank.slug, bank.weight]));
+    const score = (bank: Bank): number => {
+      const override = weightsBySlug && Object.prototype.hasOwnProperty.call(weightsBySlug, bank.slug)
+        ? weightsBySlug[bank.slug]
+        : undefined;
+      for (const weight of [override, bank.weight, defaults.get(bank.slug)]) {
+        if (typeof weight === "number" && Number.isFinite(weight) && weight >= 0) {
+          return weight;
+        }
+      }
+      return 0;
+    };
+
+    return banks
+      .filter(hasBankFields)
+      .map(bank => ({ bank, weight: score(bank) }))
+      .sort((a, b) =>
+        Number(!!a.bank.historicalReason) - Number(!!b.bank.historicalReason) ||
+        b.weight - a.weight
+      )
+      .map(entry => entry.bank);
   }
 
   /**
