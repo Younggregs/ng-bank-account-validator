@@ -193,52 +193,29 @@ class Nuban {
    * @param banks - Optional array of banks to check against (defaults to all Nigerian banks)
    * @returns Array of banks that could have issued the account number
    *
+   * Only banks with a NUBAN checksum prefix participate. A match
+   * indicates checksum compatibility and does not confirm ownership.
    * @example
-   * ```typescript
-   * // Get all possible banks for an account number
-   * const possibleBanks = Nuban.getPossibleNubanBanks('0123456789');
-   * // [{ name: 'Access Bank', code: '000014' }, { name: 'Zenith Bank', code: '000015' }]
-   * ```
-   *
-   * Because of the irregularities in the NUBAN structure, a
-   * request to check a bank account can result in alot of banks
-   * returned, as I have 558 banks registered. So to streamline
-   * this for your use case you can pass custom banks to check.
-   *
-   * To this end I provided a default weightedBanks list that
-   * contains the most popular banks in the country that can be
-   * used to streammline your response to those banks.
-   * You can also pass custom banks.
-   *
-   * The optional weight param in the banks type is for you to
-   * filter the results by relevance to your specific need.
-   * @example
-   * ```typescript
-   * // Check against the default weighted banks
-   * const specificBanks = Nuban.getPossibleNubanBanks('0123456789', Nuban.weightedBanks);
-   *
-   * // Check against custom banks
-   * const specificBanks = Nuban.getPossibleNubanBanks('0123456789', [
-   *   { id: '1', slug: '000014', name: 'Access Bank', code: '000014', weight: 1 }
-   * ]);
-   * ```
+   * Nuban.getPossibleNubanBanks("0000014579", Nuban.weightedBanks);
    */
-    static getPossibleNubanBanks(
-      accountNumber: string,
-      banks: Bank[] = Nuban.banks
-    ): Bank[] {
-      if (
-        typeof accountNumber !== "string" ||
-        accountNumber.length !== NUBAN_LENGTH ||
-        !/^\d+$/.test(accountNumber)
-      ) {
-        return [];
-      }
-
-      return banks.filter((bank) =>
-        Nuban.isPossibleNubanBank(accountNumber, bank.code)
-      );
+  static getPossibleNubanBanks(
+    accountNumber: string,
+    banks: Bank[] = Nuban.banks
+  ): Bank[] {
+    if (
+      typeof accountNumber !== "string" ||
+      accountNumber.length !== NUBAN_LENGTH ||
+      !/^\d+$/.test(accountNumber)
+    ) {
+      return [];
     }
+
+    return banks.filter((bank) =>
+      typeof bank.nubanCode === "string" &&
+      /^(?:000|9[0-9]{2})[0-9]{3}$/.test(bank.nubanCode) &&
+      Nuban.isPossibleNubanBank(accountNumber, bank.nubanCode)
+    );
+  }
 
   /**
    * Get bank from slug, code or oldCode.

@@ -52,6 +52,7 @@ export const NIGERIAN_BANKS: Bank[] = [
   {
     id: 9,
     slug: "access_bank",
+    nubanCode: "000044",
     name: "ACCESS BANK",
     code: "000014",
   },
@@ -70,6 +71,7 @@ export const NIGERIAN_BANKS: Bank[] = [
   {
     id: 12,
     slug: "access_diamond_bank",
+    nubanCode: "000063",
     name: "ACCESS(DIAMOND) BANK",
     code: "000005",
   },
@@ -640,6 +642,7 @@ export const NIGERIAN_BANKS: Bank[] = [
   {
     id: 107,
     slug: "citi_bank",
+    nubanCode: "000023",
     name: "CITI BANK",
     code: "000009",
   },
@@ -850,6 +853,7 @@ export const NIGERIAN_BANKS: Bank[] = [
   {
     id: 142,
     slug: "ecobank",
+    nubanCode: "000050",
     name: "ECOBANK",
     code: "000010",
   },
@@ -916,6 +920,7 @@ export const NIGERIAN_BANKS: Bank[] = [
   {
     id: 153,
     slug: "enterprise_bank",
+    nubanCode: "000084",
     name: "ENTERPRISE BANK",
     code: "000019",
   },
@@ -1072,6 +1077,7 @@ export const NIGERIAN_BANKS: Bank[] = [
   {
     id: 179,
     slug: "fidelity_bank",
+    nubanCode: "000070",
     name: "FIDELITY BANK",
     code: "000007",
   },
@@ -1108,12 +1114,14 @@ export const NIGERIAN_BANKS: Bank[] = [
   {
     id: 185,
     slug: "first_bank_of_nigeria",
+    nubanCode: "000011",
     name: "FIRST BANK OF NIGERIA",
     code: "000016",
   },
   {
     id: 186,
     slug: "first_city_monument_bank",
+    nubanCode: "000214",
     name: "FIRST CITY MONUMENT BANK",
     code: "000003",
   },
@@ -1276,6 +1284,7 @@ export const NIGERIAN_BANKS: Bank[] = [
   {
     id: 213,
     slug: "globus_bank",
+    nubanCode: "000103",
     name: "GLOBUS BANK",
     code: "000027",
   },
@@ -1348,6 +1357,7 @@ export const NIGERIAN_BANKS: Bank[] = [
   {
     id: 225,
     slug: "guarantee_trust_bank",
+    nubanCode: "000058",
     name: "GUARANTY TRUST BANK",
     code: "000013",
   },
@@ -1444,6 +1454,7 @@ export const NIGERIAN_BANKS: Bank[] = [
   {
     id: 241,
     slug: "heritage_bank",
+    nubanCode: "000030",
     name: "HERITAGE BANK",
     code: "000020",
   },
@@ -1708,6 +1719,7 @@ export const NIGERIAN_BANKS: Bank[] = [
   {
     id: 285,
     slug: "jaiz_bank",
+    nubanCode: "000301",
     name: "JAIZ BANK",
     code: "000006",
   },
@@ -1762,6 +1774,7 @@ export const NIGERIAN_BANKS: Bank[] = [
   {
     id: 294,
     slug: "keystone_bank",
+    nubanCode: "000082",
     name: "KEYSTONE BANK",
     code: "000002",
   },
@@ -1876,6 +1889,7 @@ export const NIGERIAN_BANKS: Bank[] = [
   {
     id: 313,
     slug: "lotus_bank",
+    nubanCode: "000303",
     name: "LOTUS BANK",
     code: "000029",
   },
@@ -2326,6 +2340,7 @@ export const NIGERIAN_BANKS: Bank[] = [
   {
     id: 388,
     slug: "optimus_bank",
+    nubanCode: "000107",
     name: "OPTIMUS BANK",
     code: "000036",
   },
@@ -2434,6 +2449,7 @@ export const NIGERIAN_BANKS: Bank[] = [
   {
     id: 406,
     slug: "parallex_bank",
+    nubanCode: "000104",
     name: "PARALLEX BANK",
     code: "000030",
   },
@@ -2518,6 +2534,7 @@ export const NIGERIAN_BANKS: Bank[] = [
   {
     id: 420,
     slug: "polaris_bank",
+    nubanCode: "000076",
     name: "POLARIS BANK",
     code: "000008",
   },
@@ -2536,6 +2553,7 @@ export const NIGERIAN_BANKS: Bank[] = [
   {
     id: 423,
     slug: "premium_trust_bank",
+    nubanCode: "000105",
     name: "PREMIUM TRUST  BANK",
     code: "000031",
   },
@@ -2548,6 +2566,7 @@ export const NIGERIAN_BANKS: Bank[] = [
   {
     id: 425,
     slug: "providus_bank",
+    nubanCode: "000101",
     name: "PROVIDUS BANK",
     code: "000023",
   },
@@ -2770,6 +2789,7 @@ export const NIGERIAN_BANKS: Bank[] = [
   {
     id: 462,
     slug: "signature_bank",
+    nubanCode: "000106",
     name: "SIGNATURE BANK",
     code: "000034",
   },
@@ -2812,12 +2832,14 @@ export const NIGERIAN_BANKS: Bank[] = [
   {
     id: 469,
     slug: "stanbic_ibtc_bank",
+    nubanCode: "000221",
     name: "STANBIC IBTC BANK",
     code: "000012",
   },
   {
     id: 470,
     slug: "standard_chartered_bank",
+    nubanCode: "000068",
     name: "STANDARD CHARTERED BANK",
     code: "000021",
   },
@@ -2854,6 +2876,7 @@ export const NIGERIAN_BANKS: Bank[] = [
   {
     id: 476,
     slug: "sterling_bank",
+    nubanCode: "000232",
     name: "STERLING BANK",
     code: "000001",
   },
@@ -2884,6 +2907,7 @@ export const NIGERIAN_BANKS: Bank[] = [
   {
     id: 481,
     slug: "suntrust_bank",
+    nubanCode: "000100",
     name: "SUNTRUST BANK",
     code: "000022",
   },
@@ -3004,6 +3028,7 @@ export const NIGERIAN_BANKS: Bank[] = [
   {
     id: 501,
     slug: "titan_trust_bank",
+    nubanCode: "000102",
     name: "TITAN TRUST BANK",
     code: "000025",
   },
@@ -3130,18 +3155,21 @@ export const NIGERIAN_BANKS: Bank[] = [
   {
     id: 522,
     slug: "union_bank",
+    nubanCode: "000032",
     name: "UNION BANK",
     code: "000018",
   },
   {
     id: 523,
     slug: "united_bank_for_africa",
+    nubanCode: "000033",
     name: "UNITED BANK FOR AFRICA",
     code: "000004",
   },
   {
     id: 524,
     slug: "unity_bank",
+    nubanCode: "000215",
     name: "UNITY BANK",
     code: "000011",
   },
@@ -3238,6 +3266,7 @@ export const NIGERIAN_BANKS: Bank[] = [
   {
     id: 540,
     slug: "wema_bank",
+    nubanCode: "000035",
     name: "WEMA BANK",
     code: "000017",
   },
@@ -3304,6 +3333,7 @@ export const NIGERIAN_BANKS: Bank[] = [
   {
     id: 551,
     slug: "zenith_bank",
+    nubanCode: "000057",
     name: "ZENITH BANK",
     code: "000015",
   },

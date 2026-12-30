@@ -2,7 +2,8 @@ export interface Bank {
   id: number;
   slug: string;
   name: string;
-  code: string; // New 6 Digit Codes.
+  code: string; // Directory identifier
+  nubanCode?: string; // Six-digit CBN checksum prefix
   oldCode?: string; // Old 3 Digit Codes.
   weight?: number;
 }
