@@ -10,6 +10,7 @@
   ],
   "scripts": {
     "build": "tsc",
+    "check:declarations": "tsc -p tsconfig.declarations.json",
     "prepare": "npm run build",
     "test": "jest",
     "test:coverage": "jest --coverage",

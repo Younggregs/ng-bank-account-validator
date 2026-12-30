@@ -1,4 +1,4 @@
-import { PaymentProvider } from "@/src/types";
+import type { PaymentProvider } from "../types";
 
 const PAYSTACK_VALIDATION_URL = "https://api.paystack.co/bank/resolve";
 const FLUTTERWAVE_VALIDATION_URL =
