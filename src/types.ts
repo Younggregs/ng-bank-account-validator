@@ -33,12 +33,14 @@ export interface AccountValidationResponse {
 export enum CardType {
   DEBIT = "DEBIT",
   CREDIT = "CREDIT",
+  UNKNOWN = "UNKNOWN",
 }
 
 export enum CardBrand {
   MASTERCARD = "MASTERCARD",
   VERVE = "VERVE",
   VISA = "VISA",
+  UNKNOWN = "UNKNOWN",
 }
 
 export interface CardBinResponse {
@@ -56,12 +58,12 @@ export interface CardBinResponse {
 }
 
 export type FlutterwaveCardResponse = {
-  status: boolean;
+  status: "success";
   message: string;
   data: {
     issuing_country: string;
     bin: string;
-    card_type: CardType;
+    card_type: string;
     issuer_info: string;
   };
 };

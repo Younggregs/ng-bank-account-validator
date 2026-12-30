@@ -63,6 +63,12 @@ const result = await nuban.validateAccount("0123456789", "057");
 
 ### Resolve Card BIN
 
+Pass the first six digits as a string. Both providers return a boolean
+`status`. On success, unsupported brands and unrecognized funding types
+use `CardBrand.UNKNOWN` and `CardType.UNKNOWN`. Flutterwave can include
+a product label in the issuer name. The parser removes recognized trailing
+labels such as `DEBITCLASSIC` and preserves unfamiliar text.
+
 ```typescript
 const cardInfo = await nuban.resolveCardBin("123456");
 // Returns:
@@ -206,6 +212,7 @@ interface AccountValidationResponse {
 enum CardType {
   DEBIT = "DEBIT",
   CREDIT = "CREDIT",
+  UNKNOWN = "UNKNOWN",
 }
 ```
 
@@ -216,10 +223,11 @@ enum CardBrand {
   MASTERCARD = "MASTERCARD",
   VERVE = "VERVE",
   VISA = "VISA",
+  UNKNOWN = "UNKNOWN",
 }
 ```
 
-### `CardBrand`
+### `CardBinResponse`
 
 ```typescript
 interface CardBinResponse {
