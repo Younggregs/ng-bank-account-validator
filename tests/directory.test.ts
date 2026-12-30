@@ -22,6 +22,30 @@ describe("bank directory", () => {
     }
   });
 
+  it("keeps weighted metadata separate and legacy lookups stable", () => {
+    for (const bank of Nuban.banks) {
+      expect(bank).not.toHaveProperty("weighted");
+      expect(bank).not.toHaveProperty("oldCode");
+      expect(bank).not.toHaveProperty("weight");
+    }
+    const ids = Nuban.weightedBanks.map(bank => bank.id);
+    expect(new Set(ids).size).toBe(ids.length);
+    for (const bank of Nuban.weightedBanks) {
+      expect(bank.oldCode).toMatch(/^\d{3}$/);
+      expect(Nuban.getBank(bank.oldCode!, BankProperty.OLD_CODE)).toBe(bank);
+      expect(bank).not.toBe(Nuban.getBank(bank.slug, BankProperty.SLUG));
+    }
+  });
+
+  it.each([
+    ["050", 4, "ECOBANK NIGERIA", "ECOBANK"],
+    ["100", 25, "SUNTRUST", "SUNTRUST BANK"],
+  ] as const)("preserves the weighted display name for %s", (code, id, name, fullName) => {
+    const bank = Nuban.getBank(code, BankProperty.OLD_CODE)!;
+    expect(bank).toMatchObject({ id, name });
+    expect(Nuban.getBank(bank.slug, BankProperty.SLUG)?.name).toBe(fullName);
+  });
+
   it.each([
     ["090267", "950211", "0000000002"],
     ["000026", "000302", "0000000005"],

@@ -2,7 +2,11 @@
 
 The 554 records are a lookup directory. They do not establish current licensing,
 account existence or whether a provider accepts a destination. Preserve stable
-IDs and slugs when updating records. Keep the weighted subset aligned by slug.
+IDs and slugs when updating records. Edit only `src/constants/banks.ts`. Both public
+lists are built from those records in directory order. Include a `weighted`
+object to add a bank to the weighted subset. Keep the weighted ID stable,
+set its legacy `oldCode` and `weight`, and provide a name only if its display
+name differs. Use the slug to match records across lists.
 
 ## Evidence for changes
 
@@ -45,4 +49,4 @@ Of 32 stored prefixes, 28 participate in suggestions. The other four are
 historical. The remaining 522 records have no prefix. A NIP code, a payment
 provider identifier or a monthly reporting code alone cannot establish a
 checksum prefix. Verify institution identity and the CBN code before adding
-a mapping, then update both lists where applicable and run the directory tests.
+a mapping, then update the directory entry and run the directory tests.
