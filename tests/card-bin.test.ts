@@ -76,3 +76,22 @@ it("rejects full card numbers before making a request", async () => {
   expect((await client.resolveCardBin("1234567890123456")).status).toBe(false);
   expect(request).not.toHaveBeenCalled();
 });
+
+it("rejects a Paystack card without a brand", async () => {
+  const data = {
+    bin, country_name: "Nigeria", country_code: "NG", bank: "Example", card_type: "DEBIT",
+  };
+  const result = await resolve({ status: true, message: "OK", data }, PaymentProvider.PAYSTACK);
+  expect(result).toMatchObject({ status: false, errorCode: "INVALID_RESPONSE" });
+});
+
+it.each([
+  [PaymentProvider.PAYSTACK, "success"],
+  [PaymentProvider.FLUTTERWAVE, true],
+] as const)("rejects the other provider's BIN success status for %s", async (provider, status) => {
+  const data = {
+    ...sample, country_name: "Nigeria", country_code: "NG", bank: "Example", brand: "VISA",
+  };
+  const result = await resolve({ status, message: "OK", data }, provider);
+  expect(result).toMatchObject({ status: false, errorCode: "INVALID_RESPONSE" });
+});
