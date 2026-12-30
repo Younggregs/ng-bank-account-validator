@@ -23,7 +23,7 @@ Thank you for considering contributing to ng-bank-account-validator! I welcome c
 
 - Follow the project's coding style.
 - Ensure your changes do not break existing functionality.
-- Run tests
+- Run `npm run test:coverage` to test all source files and check the 95% global minimum for statements, branches, functions and lines.
 - Write clear commit messages:
   ```sh
   git commit -m "Add new feature for X"

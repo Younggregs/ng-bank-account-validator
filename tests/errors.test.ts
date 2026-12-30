@@ -1,3 +1,4 @@
+import { requestFailure } from "../src/errors";
 import { Nuban, PaymentProvider, ValidationErrorCode as Code } from "../src";
 
 afterEach(() => jest.restoreAllMocks());
@@ -54,4 +55,12 @@ it("guards both endpoints against unsupported providers at runtime", async () =>
   expect((await client.validateAccount("0123456789", "057")).errorCode).toBe(Code.UNSUPPORTED_PROVIDER);
   expect((await client.resolveCardBin("123456")).errorCode).toBe(Code.UNSUPPORTED_PROVIDER);
   expect(request).not.toHaveBeenCalled();
+});
+
+it("keeps unexpected exception details out of the public response", () => {
+  expect(requestFailure(new Error("sensitive details"), "Lookup failed")).toEqual({
+    status: false,
+    message: "Lookup failed",
+    errorCode: Code.UNKNOWN_ERROR,
+  });
 });
