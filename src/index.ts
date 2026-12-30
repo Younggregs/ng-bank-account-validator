@@ -52,6 +52,10 @@ function isSignal(value: unknown): value is AbortSignal {
     "removeEventListener" in value && typeof value.removeEventListener === "function";
 }
 
+function isProviderCode(value: unknown): value is string {
+  return typeof value === "string" && /^[a-zA-Z0-9]+$/.test(value);
+}
+
 function hasBankFields(bank: Bank): boolean {
   return (
     bank !== null && typeof bank === "object" &&
@@ -119,7 +123,7 @@ class Nuban {
   /**
    * Validates a Nigerian NUBAN account number
    * @param accountNumber - The account number to validate (10 digits)
-   * @param bankCode - The bank code (e.g., "000015" for Zenith Bank)
+   * @param bankCode - A bank record or an explicit provider code
    * @returns Promise<AccountValidationResponse>
    *
    * @example
@@ -137,7 +141,7 @@ class Nuban {
    */
   async validateAccount(
     accountNumber: string,
-    bankCode: string,
+    bankCode: string | Bank,
     options: RequestOptions = {}
   ): Promise<AccountValidationResponse> {
     try {
@@ -152,7 +156,19 @@ class Nuban {
         return failure(ValidationErrorCode.UNSUPPORTED_PROVIDER, "Unsupported payment provider");
       }
 
-      if (!this.validateBankCode(bankCode)) {
+      const code = typeof bankCode === "string"
+        ? bankCode
+        : Nuban.getProviderBankCode(bankCode, this.paymentProvider);
+      if (code === null) {
+        return failure(ValidationErrorCode.BANK_NOT_SUPPORTED, "Bank is unsupported by this provider");
+      }
+      if (code === undefined && typeof bankCode !== "string" && hasBankFields(bankCode)) {
+        return failure(
+          ValidationErrorCode.BANK_CODE_UNAVAILABLE,
+          "No verified code for this bank. Pass a code from the provider directory."
+        );
+      }
+      if (!isProviderCode(code)) {
         return failure(
           ValidationErrorCode.INVALID_BANK_CODE,
           `Invalid bank code for payment provider - ${this.paymentProvider}`
@@ -164,7 +180,7 @@ class Nuban {
         [PaymentProvider.FLUTTERWAVE]: this.flutterwaveQuery,
       }[this.paymentProvider];
 
-      return await queryMethod.call(this, accountNumber, bankCode, options);
+      return await queryMethod.call(this, accountNumber, code, options);
     } catch (error) {
       return requestFailure(error, "Account validation failed");
     }
@@ -295,6 +311,29 @@ class Nuban {
       .map(entry => entry.bank);
   }
 
+  /** A string is mapped, null means unsupported, and undefined means unverified. */
+  static getProviderBankCode(
+    bank: Bank,
+    provider: PaymentProvider
+  ): string | null | undefined {
+    if (!hasBankFields(bank) || !Object.values(PaymentProvider).includes(provider)) {
+      return undefined;
+    }
+    const code = bank.providerCodes?.[provider];
+    return code === null || isProviderCode(code) ? code : undefined;
+  }
+
+  /** Return non-historical records with a known code for the provider. */
+  static getProviderBanks(
+    provider: PaymentProvider,
+    banks: readonly Bank[] = Nuban.banks
+  ): Bank[] {
+    if (!Array.isArray(banks)) return [];
+    return banks.filter(bank =>
+      isProviderCode(Nuban.getProviderBankCode(bank, provider)) && !bank.historicalReason
+    );
+  }
+
   /**
    * Get bank from slug, code or oldCode.
    * @param value - The value to find (e.g., '000013')
@@ -392,7 +431,7 @@ class Nuban {
   /**
    * Makes an API request to Paystack to validate account details
    * @param accountNumber - The account number to validate
-   * @param bankCode - The bank code to validate against
+   * @param bankCode - The provider code to validate against
    * @returns Promise<AccountValidationResponse>
    * @throws Will throw an error if the API request fails
    * @private
@@ -413,7 +452,7 @@ class Nuban {
   /**
    * Makes an API request to Flutterwave to validate account details
    * @param accountNumber - The account number to validate
-   * @param bankCode - The bank code to validate against
+   * @param bankCode - The provider code to validate against
    * @throws Will throw an error if the API request fails
    * @private
    */
@@ -429,28 +468,6 @@ class Nuban {
       account_bank: bankCode,
     });
     return this.validateApiResponse(data, accountNumber);
-  }
-
-  /**
-   * Validates bank code format based on payment provider
-   * @param bankCode - The bank code to validate
-   * @returns boolean indicating if the bank code format is valid
-   * @private
-   *
-   */
-  private validateBankCode(bankCode: string): boolean {
-    if (typeof bankCode !== "string" || !/^\d+$/.test(bankCode)) {
-      return false;
-    }
-
-    switch (this.paymentProvider) {
-      case PaymentProvider.PAYSTACK:
-        return true;
-      case PaymentProvider.FLUTTERWAVE:
-        return bankCode.length === 3 || bankCode.length === 6;
-      default:
-        return false;
-    }
   }
 
   /**

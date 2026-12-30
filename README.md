@@ -18,9 +18,8 @@ A key advantage here is that you can swap payment providers and get the same res
 - Implements CBN's NUBAN algorithm
 - Rank banks using the bundled shortlist or your own preferences
 
-Use the bank code returned by your provider’s bank directory. Pass it as a string
-to preserve leading zeros. Paystack codes can vary in length, for example
-`057` and `50211`. Both providers return a boolean `status` through `validateAccount`.
+Pass a `Bank` to `validateAccount` to select the configured provider's code
+automatically. You can also pass an explicit code from the provider's directory.
 
 ## Installation
 
@@ -49,8 +48,9 @@ const nuban = new Nuban(
 
 Pass credentials as nonempty strings. API keys must contain only visible
 ASCII characters. Invalid keys and malformed client options throw during
-construction. Pass account numbers, bank codes and BINs as digit strings
-to preserve leading zeros. The package rejects whitespace and numeric inputs.
+construction. Pass account numbers and BINs as digit strings. Explicit bank
+codes accept ASCII letters and digits, including leading zeros. The package
+rejects whitespace and numeric inputs.
 
 Malformed request options or signals return `INVALID_REQUEST_OPTIONS` before
 any network call. Invalid bank lookups return `undefined`. Offline matching
@@ -82,6 +82,33 @@ const cancelled = await pending;
 
 const card = await client.resolveCardBin("123456", { timeoutMs: 2000 });
 ```
+
+### Select a provider bank code
+
+```typescript
+import { BankProperty, Nuban, PaymentProvider } from "ng-bank-account-validator";
+
+const bank = Nuban.getBank("kuda_microfinance_bank", BankProperty.SLUG);
+if (bank) {
+  Nuban.getProviderBankCode(bank, PaymentProvider.PAYSTACK); // "50211"
+  Nuban.getProviderBankCode(bank, PaymentProvider.FLUTTERWAVE); // "090267"
+  const result = await nuban.validateAccount("0123456789", bank);
+}
+
+const choices = Nuban.getProviderBanks(PaymentProvider.PAYSTACK);
+```
+
+`getProviderBanks` filters the bundled directory or a supplied list to
+non-historical entries with a mapped code. This is a snapshot, so check
+[Paystack](https://paystack.com/docs/api/miscellaneous/#bank) or
+[Flutterwave](https://developer.flutterwave.com/api/banks/get-all-banks)
+for current availability. See [mapping rules](BANKS.md#provider-codes).
+
+For custom banks, set `providerCodes` using the provider enum keys.
+An absent mapping returns `undefined`. Explicit `null` means confirmed
+unsupported. Neither case sends a request. The validator never falls back
+to `code`, `oldCode` or `nubanCode`. A string argument is always sent
+as the provider code, preserving case and leading zeros.
 
 ### Validate Account Number
 
@@ -239,12 +266,14 @@ constructor(apiKey: string, paymentProvider: PaymentProvider, options?: NubanOpt
 
 #### Methods
 
-- `validateAccount(accountNumber: string, bankCode: string, options?: RequestOptions): Promise<AccountValidationResponse>`
+- `validateAccount(accountNumber: string, bankCode: string | Bank, options?: RequestOptions): Promise<AccountValidationResponse>`
 - `resolveCardBin(firstSixDigits: string, options?: RequestOptions): Promise<CardBinResponse>`
 - `static generateCheckDigit(serial: string, nubanCode: string): number`
 - `static validateChecksum(accountNumber: string, nubanCode: string): boolean`
 - `static getPossibleNubanBanks(accountNumber: string, banks?: Bank[]): Bank[]`
 - `static rankBanks(banks?: readonly Bank[], weightsBySlug?: Readonly<Record<string, number>>): Bank[]`
+- `static getProviderBankCode(bank: Bank, provider: PaymentProvider): string | null | undefined`
+- `static getProviderBanks(provider: PaymentProvider, banks?: readonly Bank[]): Bank[]`
 - `static getBank(value: string, property: BankProperty): Bank | undefined`
 
 #### Static Properties
@@ -271,6 +300,8 @@ interface Bank {
   slug: string;
   name: string;
   code: string; // Directory identifier
+  // Missing means unverified. Only explicit null means unsupported.
+  providerCodes?: Partial<Record<PaymentProvider, string | null>>;
   historicalReason?: "merged" | "revoked";
   nubanCode?: string; // Six-digit CBN checksum prefix
   oldCode?: string; // Old 3 Digit Codes.
@@ -362,6 +393,8 @@ if (!result.status && result.errorCode === ValidationErrorCode.RATE_LIMITED) {
 | Code | Meaning |
 | --- | --- |
 | `INVALID_ACCOUNT_NUMBER`, `INVALID_BANK_CODE`, `INVALID_CARD_BIN` | Input failed local validation |
+| `BANK_CODE_UNAVAILABLE` | Missing or malformed mapping. Pass the current provider code explicitly. |
+| `BANK_NOT_SUPPORTED` | Bank explicitly marked unsupported for this provider |
 | `INVALID_REQUEST_OPTIONS`, `INVALID_TIMEOUT`, `UNSUPPORTED_PROVIDER` | Invalid request settings |
 | `REQUEST_CANCELLED` | Caller aborted the request |
 | `REQUEST_TIMEOUT` | Local deadline elapsed or HTTP 408 or 504 |

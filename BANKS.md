@@ -50,3 +50,42 @@ historical. The remaining 522 records have no prefix. A NIP code, a payment
 provider identifier or a monthly reporting code alone cannot establish a
 checksum prefix. Verify institution identity and the CBN code before adding
 a mapping, then update the directory entry and run the directory tests.
+
+## Provider codes
+
+The Nigerian exports contained 302 Paystack and 598 Flutterwave rows.
+Mapping is limited to institutions in this directory. Of 554 records,
+184 have Paystack codes and 455 have Flutterwave codes. Of the 164 with
+both, 127 use different codes. All 27 non-historical shortlist entries
+have both. Presence in an export does not guarantee account resolution.
+
+Match normalized institution names or reviewed aliases. Preserve letters
+and leading zeros, trimming surrounding whitespace. Collapse duplicate
+rows for the same institution and code. Exclude historical records, the NIP
+virtual bank and codes shared by unrelated institutions. For example,
+Flutterwave listed 090567 under two different names. If a name has multiple
+codes, prefer a code matching the directory identifier only when explicitly
+listed for that institution. Otherwise leave it for review. For example,
+Flutterwave lists NPF as both 552 and 070001. The bundled mapping selects
+070001. Callers can still pass an alternate code as a string.
+
+Missing mappings are unverified. Reserve explicit null for independently
+confirmed exclusions. This snapshot makes no such exclusions. Provider
+codes must never be used to derive NUBAN checksum prefixes.
+
+### Refresh the comparison
+
+Save the Nigerian [Paystack](https://paystack.com/docs/api/miscellaneous/#bank)
+and [Flutterwave](https://developer.flutterwave.com/api/banks/get-all-banks)
+list responses locally, outside version control. The script also accepts
+arrays of name and code pairs prefiltered to Nigerian naira accounts.
+
+```sh
+npm run build
+node scripts/reconcile-provider.cjs PAYSTACK /path/to/paystack.json
+node scripts/reconcile-provider.cjs FLUTTERWAVE /path/to/flutterwave.json
+```
+
+Review the proposed changes and unresolved rows before editing
+`providerCodes` in `src/constants/banks.ts`. The script makes no network
+requests or file changes. An absent row may reflect pagination or filtering.

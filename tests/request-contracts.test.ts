@@ -34,8 +34,8 @@ it("posts a six-digit Flutterwave bank code and preserves leading zeros", async 
   });
 });
 
-it.each(["01", "0001", "50211", "0000012"])(
-  "rejects unsupported Flutterwave bank code length for %s locally",
+it.each(["", "05 7", "057&", "057/"])(
+  "rejects malformed Flutterwave bank code %j locally",
   async code => {
     const request = jest.spyOn(global, "fetch").mockRejectedValue(new Error());
     const client = new Nuban("test", PaymentProvider.FLUTTERWAVE);
