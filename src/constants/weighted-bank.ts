@@ -13,9 +13,10 @@ export const WEIGHTED_NIGERIAN_BANKS: Bank[] = [
   {
     id: 2,
     slug: "access_diamond_bank",
+    historicalReason: "merged",
     nubanCode: "000063",
     name: "ACCESS(DIAMOND) BANK",
-    code: "000014",
+    code: "000005",
     oldCode: "063",
     weight: 1,
   },
@@ -40,6 +41,7 @@ export const WEIGHTED_NIGERIAN_BANKS: Bank[] = [
   {
     id: 5,
     slug: "enterprise_bank",
+    historicalReason: "merged",
     nubanCode: "000084",
     name: "ENTERPRISE BANK",
     code: "000019",
@@ -94,6 +96,7 @@ export const WEIGHTED_NIGERIAN_BANKS: Bank[] = [
   {
     id: 11,
     slug: "heritage_bank",
+    historicalReason: "revoked",
     nubanCode: "000030",
     name: "HERITAGE BANK",
     code: "000020",
@@ -166,7 +169,7 @@ export const WEIGHTED_NIGERIAN_BANKS: Bank[] = [
     id: 19,
     slug: "premium_trust_bank",
     nubanCode: "000105",
-    name: "PREMIUM TRUST  BANK",
+    name: "PREMIUM TRUST BANK",
     code: "000031",
     oldCode: "105",
     weight: 1,
@@ -228,6 +231,7 @@ export const WEIGHTED_NIGERIAN_BANKS: Bank[] = [
   {
     id: 26,
     slug: "titan_trust_bank",
+    historicalReason: "merged",
     nubanCode: "000102",
     name: "TITAN TRUST BANK",
     code: "000025",

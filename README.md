@@ -12,7 +12,7 @@ A key advantage here is that you can swap payment providers and get the same res
 
 - Validate Nigerian bank account numbers (NUBAN)
 - Resolve card BIN (Bank Identification Number) information
-- Get a list of all banks with their bank codes
+- Look up current and historical bank directory records
 - Support for multiple payment providers (Paystack, Flutterwave)
 - TypeScript support with full type definitions
 - Implements CBN's NUBAN algorithm
@@ -21,8 +21,6 @@ A key advantage here is that you can swap payment providers and get the same res
 Use the bank code returned by your provider’s bank directory. Pass it as a string
 to preserve leading zeros. Paystack codes can vary in length, for example
 `057` and `50211`. Both providers return a boolean `status` through `validateAccount`.
-
-Meanwhile Flutterwave supports both, so choose wisely.
 
 ## Installation
 
@@ -82,10 +80,13 @@ const cardInfo = await nuban.resolveCardBin("123456");
 
 ### Get Possible Banks for NUBAN
 
-Offline lookup checks only entries with an explicit `nubanCode`. The bundled
-mapping covers 30 deposit money bank entries using the existing institution
-codes. Other entries remain available through `getBank`. A checksum match
-cannot confirm account existence or ownership.
+Offline lookup skips historical records and entries without a checksum prefix.
+Both bank lists retain historical identifiers for lookup. Filter out entries
+with `historicalReason` when building a picker. An unflagged record does not
+guarantee a current licence or provider support. Check the provider's live
+directory before offering a destination. See the [directory audit](BANKS.md)
+for coverage and sources. A checksum match cannot confirm account existence
+or ownership.
 
 For custom banks, add `nubanCode` alongside the directory identifier `code`.
 Under the [CBN standard](https://www.cbn.gov.ng/out/2020/psmd/revised%20standards%20on%20nigeria%20uniform%20bank%20account%20number%20(nuban)%20for%20banks%20and%20other%20financial%20institutions%20.pdf),
@@ -146,7 +147,7 @@ constructor(apiKey: string, paymentProvider: PaymentProvider)
 
 #### Static Properties
 
-- `banks: Bank[]` - List of all Nigerian banks
+- `banks: Bank[]` - Bundled bank directory including historical entries
 - `weightedBanks: Bank[]` - List of popular Nigerian banks
 
 ## Types
@@ -168,6 +169,7 @@ interface Bank {
   slug: string;
   name: string;
   code: string; // Directory identifier
+  historicalReason?: "merged" | "revoked";
   nubanCode?: string; // Six-digit CBN checksum prefix
   oldCode?: string; // Old 3 Digit Codes.
   weight?: number;

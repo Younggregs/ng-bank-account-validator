@@ -16,7 +16,7 @@ export const NIGERIAN_BANKS: Bank[] = [
   {
     id: 3,
     slug: "ab_microfinance_bank",
-    name: "AB MICROFINANCE BANK ",
+    name: "AB MICROFINANCE BANK",
     code: "090270",
   },
   {
@@ -28,19 +28,19 @@ export const NIGERIAN_BANKS: Bank[] = [
   {
     id: 5,
     slug: "above_only_microfinance_bank",
-    name: "ABOVE ONLY MICROFINANCE BANK ",
+    name: "ABOVE ONLY MICROFINANCE BANK",
     code: "090260",
   },
   {
     id: 6,
     slug: "abu_microfinance_bank",
-    name: "ABU MICROFINANCE BANK ",
+    name: "ABU MICROFINANCE BANK",
     code: "090197",
   },
   {
     id: 7,
     slug: "abucoop_microfinance_bank",
-    name: "ABUCOOP  MICROFINANCE BANK",
+    name: "ABUCOOP MICROFINANCE BANK",
     code: "090424",
   },
   {
@@ -71,6 +71,7 @@ export const NIGERIAN_BANKS: Bank[] = [
   {
     id: 12,
     slug: "access_diamond_bank",
+    historicalReason: "merged",
     nubanCode: "000063",
     name: "ACCESS(DIAMOND) BANK",
     code: "000005",
@@ -96,7 +97,7 @@ export const NIGERIAN_BANKS: Bank[] = [
   {
     id: 16,
     slug: "advans_la_fayette_microfinance_bank",
-    name: "ADVANS LA FAYETTE  MICROFINANCE BANK",
+    name: "ADVANS LA FAYETTE MICROFINANCE BANK",
     code: "090155",
   },
   {
@@ -126,7 +127,7 @@ export const NIGERIAN_BANKS: Bank[] = [
   {
     id: 21,
     slug: "akalabo_microfinance_bank",
-    name: "AKALABO MICROFINANCE BANK ",
+    name: "AKALABO MICROFINANCE BANK",
     code: "090698",
   },
   {
@@ -168,7 +169,7 @@ export const NIGERIAN_BANKS: Bank[] = [
   {
     id: 28,
     slug: "alpha_kapital_microfinance_bank",
-    name: "ALPHA KAPITAL MICROFINANCE BANK ",
+    name: "ALPHA KAPITAL MICROFINANCE BANK",
     code: "090169",
   },
   {
@@ -192,24 +193,27 @@ export const NIGERIAN_BANKS: Bank[] = [
   {
     id: 32,
     slug: "amml_microfinance_bank",
-    name: "AMML MICROFINANCE BANK ",
+    name: "AMML MICROFINANCE BANK",
     code: "090116",
   },
   {
     id: 33,
     slug: "amoye_microfinance_bank",
+    historicalReason: "revoked",
     name: "AMOYE MICROFINANCE BANK",
     code: "090610",
   },
   {
     id: 34,
     slug: "apeks_microfinance_bank",
+    historicalReason: "revoked",
     name: "APEKS MICROFINANCE BANK",
     code: "090143",
   },
   {
     id: 35,
     slug: "apple_microfinance_bank",
+    historicalReason: "revoked",
     name: "APPLE MICROFINANCE BANK",
     code: "090376",
   },
@@ -222,12 +226,14 @@ export const NIGERIAN_BANKS: Bank[] = [
   {
     id: 37,
     slug: "arise_microfinance_bank",
+    historicalReason: "revoked",
     name: "ARISE MICROFINANCE BANK",
     code: "090282",
   },
   {
     id: 38,
     slug: "aso_savings",
+    historicalReason: "revoked",
     name: "ASO SAVINGS",
     code: "090001",
   },
@@ -246,13 +252,13 @@ export const NIGERIAN_BANKS: Bank[] = [
   {
     id: 41,
     slug: "atbu_microfinance_bank",
-    name: "ATBU  Microfinance Bank",
+    name: "ATBU Microfinance Bank",
     code: "090451",
   },
   {
     id: 42,
     slug: "auchi_microfinance_bank",
-    name: "AUCHI MICROFINANCE BANK ",
+    name: "AUCHI MICROFINANCE BANK",
     code: "090264",
   },
   {
@@ -282,6 +288,7 @@ export const NIGERIAN_BANKS: Bank[] = [
   {
     id: 47,
     slug: "akpo_microfinance_bank",
+    historicalReason: "revoked",
     name: "Akpo Microfinance Bank",
     code: "090608",
   },
@@ -300,6 +307,7 @@ export const NIGERIAN_BANKS: Bank[] = [
   {
     id: 50,
     slug: "ally_microfinance_bank",
+    historicalReason: "revoked",
     name: "Ally Microfinance Bank",
     code: "090548",
   },
@@ -354,7 +362,7 @@ export const NIGERIAN_BANKS: Bank[] = [
   {
     id: 59,
     slug: "balogun_fulani_microfinance_bank",
-    name: "BALOGUN FULANI  MICROFINANCE BANK",
+    name: "BALOGUN FULANI MICROFINANCE BANK",
     code: "090181",
   },
   {
@@ -402,13 +410,15 @@ export const NIGERIAN_BANKS: Bank[] = [
   {
     id: 67,
     slug: "bipc_microfinance_bank",
+    historicalReason: "revoked",
     name: "BIPC MICROFINANCE BANK",
     code: "090336",
   },
   {
     id: 68,
     slug: "bluewhales_microfinance_bank",
-    name: "BLUEWHALES  MICROFINANCE BANK",
+    historicalReason: "revoked",
+    name: "BLUEWHALES MICROFINANCE BANK",
     code: "090431",
   },
   {
@@ -432,7 +442,7 @@ export const NIGERIAN_BANKS: Bank[] = [
   {
     id: 72,
     slug: "borgu_microfinance_bank",
-    name: "BORGU  MICROFINANCE BANK",
+    name: "BORGU MICROFINANCE BANK",
     code: "090395",
   },
   {
@@ -474,6 +484,7 @@ export const NIGERIAN_BANKS: Bank[] = [
   {
     id: 79,
     slug: "business_support_microfinance_bank",
+    historicalReason: "revoked",
     name: "BUSINESS SUPPORT MICROFINANCE BANK",
     code: "090406",
   },
@@ -498,6 +509,7 @@ export const NIGERIAN_BANKS: Bank[] = [
   {
     id: 83,
     slug: "bishopgate_microfinance_bank",
+    historicalReason: "revoked",
     name: "Bishopgate Microfinance Bank",
     code: "090555",
   },
@@ -558,13 +570,14 @@ export const NIGERIAN_BANKS: Bank[] = [
   {
     id: 93,
     slug: "calabar_microfinance_bank",
+    historicalReason: "revoked",
     name: "CALABAR MICROFINANCE BANK",
     code: "090415",
   },
   {
     id: 94,
     slug: "capstone_microfinance_bank",
-    name: "CAPSTONE MICROFINANCE BANK ",
+    name: "CAPSTONE MICROFINANCE BANK",
     code: "090445",
   },
   {
@@ -612,12 +625,14 @@ export const NIGERIAN_BANKS: Bank[] = [
   {
     id: 102,
     slug: "chanelle_bank",
+    historicalReason: "revoked",
     name: "CHANELLE BANK",
     code: "090397",
   },
   {
     id: 103,
     slug: "cherish_microfinance_bank",
+    historicalReason: "revoked",
     name: "CHERISH MICROFINANCE BANK",
     code: "090440",
   },
@@ -709,19 +724,20 @@ export const NIGERIAN_BANKS: Bank[] = [
   {
     id: 118,
     slug: "credit_afrique_microfinance_bank",
+    historicalReason: "revoked",
     name: "CREDIT AFRIQUE MICROFINANCE BANK",
     code: "090159",
   },
   {
     id: 119,
     slug: "crossriver_microfinance_bank",
-    name: "CROSSRIVER  MICROFINANCE BANK",
+    name: "CROSSRIVER MICROFINANCE BANK",
     code: "090429",
   },
   {
     id: 120,
     slug: "crutech_microfinance_bank",
-    name: "CRUTECH  MICROFINANCE BANK",
+    name: "CRUTECH MICROFINANCE BANK",
     code: "090414",
   },
   {
@@ -757,13 +773,13 @@ export const NIGERIAN_BANKS: Bank[] = [
   {
     id: 126,
     slug: "chukwunenye_microfinance_bank",
-    name: "Chukwunenye  Microfinance Bank",
+    name: "Chukwunenye Microfinance Bank",
     code: "090490",
   },
   {
     id: 127,
     slug: "cloverleaf_microfinance_bank",
-    name: "Cloverleaf  Microfinance Bank",
+    name: "Cloverleaf Microfinance Bank",
     code: "090511",
   },
   {
@@ -781,6 +797,7 @@ export const NIGERIAN_BANKS: Bank[] = [
   {
     id: 130,
     slug: "creditville_microfinance_bank",
+    historicalReason: "revoked",
     name: "Creditville Microfinance Bank",
     code: "090611",
   },
@@ -793,13 +810,13 @@ export const NIGERIAN_BANKS: Bank[] = [
   {
     id: 132,
     slug: "dal_microfinance_bank",
-    name: "DAL MICROFINANCE BANK ",
+    name: "DAL MICROFINANCE BANK",
     code: "090596",
   },
   {
     id: 133,
     slug: "davodani_microfinance_bank",
-    name: "DAVODANI  MICROFINANCE BANK",
+    name: "DAVODANI MICROFINANCE BANK",
     code: "090391",
   },
   {
@@ -920,6 +937,7 @@ export const NIGERIAN_BANKS: Bank[] = [
   {
     id: 153,
     slug: "enterprise_bank",
+    historicalReason: "merged",
     nubanCode: "000084",
     name: "ENTERPRISE BANK",
     code: "000019",
@@ -927,6 +945,7 @@ export const NIGERIAN_BANKS: Bank[] = [
   {
     id: 154,
     slug: "esan_microfinance_bank",
+    historicalReason: "revoked",
     name: "ESAN MICROFINANCE BANK",
     code: "090189",
   },
@@ -945,7 +964,8 @@ export const NIGERIAN_BANKS: Bank[] = [
   {
     id: 157,
     slug: "evangel_microfinance_bank",
-    name: "EVANGEL MICROFINANCE BANK ",
+    historicalReason: "revoked",
+    name: "EVANGEL MICROFINANCE BANK",
     code: "090304",
   },
   {
@@ -987,6 +1007,7 @@ export const NIGERIAN_BANKS: Bank[] = [
   {
     id: 164,
     slug: "excellent_microfinance_bank",
+    historicalReason: "revoked",
     name: "Excellent Microfinance Bank",
     code: "090541",
   },
@@ -1134,6 +1155,7 @@ export const NIGERIAN_BANKS: Bank[] = [
   {
     id: 188,
     slug: "first_multiple_microfinance_bank",
+    historicalReason: "revoked",
     name: "FIRST MULTIPLE MICROFINANCE BANK",
     code: "090163",
   },
@@ -1418,6 +1440,7 @@ export const NIGERIAN_BANKS: Bank[] = [
   {
     id: 235,
     slug: "hackman_microfinance_bank",
+    historicalReason: "revoked",
     name: "HACKMAN MICROFINANCE BANK",
     code: "090147",
   },
@@ -1454,6 +1477,7 @@ export const NIGERIAN_BANKS: Bank[] = [
   {
     id: 241,
     slug: "heritage_bank",
+    historicalReason: "revoked",
     nubanCode: "000030",
     name: "HERITAGE BANK",
     code: "000020",
@@ -1479,7 +1503,7 @@ export const NIGERIAN_BANKS: Bank[] = [
   {
     id: 245,
     slug: "iba_mfb",
-    name: "IBA MFB ",
+    name: "IBA MFB",
     code: "090598",
   },
   {
@@ -1491,7 +1515,7 @@ export const NIGERIAN_BANKS: Bank[] = [
   {
     id: 247,
     slug: "ibeto_microfinance_bank",
-    name: "IBETO  MICROFINANCE BANK",
+    name: "IBETO MICROFINANCE BANK",
     code: "090439",
   },
   {
@@ -1503,6 +1527,7 @@ export const NIGERIAN_BANKS: Bank[] = [
   {
     id: 249,
     slug: "ic_globalmicrofinance_bank",
+    historicalReason: "revoked",
     name: "IC Globalmicrofinance Bank",
     code: "090520",
   },
@@ -1593,6 +1618,7 @@ export const NIGERIAN_BANKS: Bank[] = [
   {
     id: 264,
     slug: "interland_microfinance_bank",
+    historicalReason: "revoked",
     name: "INTERLAND MICROFINANCE BANK",
     code: "090386",
   },
@@ -1611,13 +1637,13 @@ export const NIGERIAN_BANKS: Bank[] = [
   {
     id: 267,
     slug: "ishie_microfinance_bank",
-    name: "ISHIE  MICROFINANCE BANK",
+    name: "ISHIE MICROFINANCE BANK",
     code: "090428",
   },
   {
     id: 268,
     slug: "isua_microfinance_bank",
-    name: "ISUA MICROFINANCE BANK ",
+    name: "ISUA MICROFINANCE BANK",
     code: "090701",
   },
   {
@@ -1695,12 +1721,14 @@ export const NIGERIAN_BANKS: Bank[] = [
   {
     id: 281,
     slug: "iwade_microfinance_bank_ltd",
+    historicalReason: "revoked",
     name: "Iwade Microfinance Bank Ltd",
     code: "090578",
   },
   {
     id: 282,
     slug: "iwoama_microfinance_bank",
+    historicalReason: "revoked",
     name: "Iwoama Microfinance Bank",
     code: "090543",
   },
@@ -1805,12 +1833,13 @@ export const NIGERIAN_BANKS: Bank[] = [
   {
     id: 299,
     slug: "kredi_money_microfinance_bank",
-    name: "KREDI MONEY MICROFINANCE BANK ",
+    name: "KREDI MONEY MICROFINANCE BANK",
     code: "090380",
   },
   {
     id: 300,
     slug: "kuda_microfinance_bank",
+    nubanCode: "950211",
     name: "KUDA MICROFINANCE BANK",
     code: "090267",
   },
@@ -1829,7 +1858,7 @@ export const NIGERIAN_BANKS: Bank[] = [
   {
     id: 303,
     slug: "kingdom_college_microfinance_bank",
-    name: "Kingdom College  Microfinance Bank",
+    name: "Kingdom College Microfinance Bank",
     code: "090487",
   },
   {
@@ -1847,7 +1876,7 @@ export const NIGERIAN_BANKS: Bank[] = [
   {
     id: 306,
     slug: "landgold_microfinance_bank",
-    name: "LANDGOLD  MICROFINANCE BANK",
+    name: "LANDGOLD MICROFINANCE BANK",
     code: "090422",
   },
   {
@@ -1950,6 +1979,7 @@ export const NIGERIAN_BANKS: Bank[] = [
   {
     id: 323,
     slug: "manny_microfinance_bank",
+    historicalReason: "revoked",
     name: "MANNY MICROFINANCE BANK",
     code: "090383",
   },
@@ -1962,12 +1992,14 @@ export const NIGERIAN_BANKS: Bank[] = [
   {
     id: 325,
     slug: "mautech_microfinance_bank",
+    historicalReason: "revoked",
     name: "MAUTECH MICROFINANCE BANK",
     code: "090423",
   },
   {
     id: 326,
     slug: "mayfair_microfinance_bank",
+    historicalReason: "revoked",
     name: "MAYFAIR MICROFINANCE BANK",
     code: "090321",
   },
@@ -2010,7 +2042,7 @@ export const NIGERIAN_BANKS: Bank[] = [
   {
     id: 333,
     slug: "microvis_microfinance_bank",
-    name: "MICROVIS MICROFINANCE BANK ",
+    name: "MICROVIS MICROFINANCE BANK",
     code: "090113",
   },
   {
@@ -2040,7 +2072,7 @@ export const NIGERIAN_BANKS: Bank[] = [
   {
     id: 338,
     slug: "momo_payment_service_bank",
-    name: "MOMO PAYMENT SERVICE BANK ",
+    name: "MOMO PAYMENT SERVICE BANK",
     code: "120003",
   },
   {
@@ -2112,6 +2144,7 @@ export const NIGERIAN_BANKS: Bank[] = [
   {
     id: 350,
     slug: "mercury_mfb",
+    historicalReason: "revoked",
     name: "Mercury MFB",
     code: "090589",
   },
@@ -2190,7 +2223,7 @@ export const NIGERIAN_BANKS: Bank[] = [
   {
     id: 363,
     slug: "nigerian_navy_microfinance_bank",
-    name: "NIGERIAN NAVY MICROFINANCE BANK ",
+    name: "NIGERIAN NAVY MICROFINANCE BANK",
     code: "090263",
   },
   {
@@ -2208,7 +2241,7 @@ export const NIGERIAN_BANKS: Bank[] = [
   {
     id: 366,
     slug: "nnew_women_microfinance_bank",
-    name: "NNEW WOMEN MICROFINANCE BANK ",
+    name: "NNEW WOMEN MICROFINANCE BANK",
     code: "090283",
   },
   {
@@ -2238,6 +2271,7 @@ export const NIGERIAN_BANKS: Bank[] = [
   {
     id: 371,
     slug: "nuture_microfinance_bank",
+    historicalReason: "revoked",
     name: "NUTURE MICROFINANCE BANK",
     code: "090364",
   },
@@ -2268,7 +2302,7 @@ export const NIGERIAN_BANKS: Bank[] = [
   {
     id: 376,
     slug: "nsuk_microfinance_bank",
-    name: "Nsuk  Microfinance Bank",
+    name: "Nsuk Microfinance Bank",
     code: "090491",
   },
   {
@@ -2310,7 +2344,7 @@ export const NIGERIAN_BANKS: Bank[] = [
   {
     id: 383,
     slug: "olabisi_onabanjo_university_microfinance",
-    name: "OLABISI ONABANJO UNIVERSITY MICROFINANCE ",
+    name: "OLABISI ONABANJO UNIVERSITY MICROFINANCE",
     code: "090272",
   },
   {
@@ -2377,6 +2411,7 @@ export const NIGERIAN_BANKS: Bank[] = [
   {
     id: 394,
     slug: "olofin_owena_microfinance_bank",
+    historicalReason: "revoked",
     name: "Olofin Owena Microfinance Bank",
     code: "090468",
   },
@@ -2395,7 +2430,7 @@ export const NIGERIAN_BANKS: Bank[] = [
   {
     id: 397,
     slug: "oraukwu_microfinance_bank",
-    name: "Oraukwu  Microfinance Bank",
+    name: "Oraukwu Microfinance Bank",
     code: "090492",
   },
   {
@@ -2504,7 +2539,7 @@ export const NIGERIAN_BANKS: Bank[] = [
   {
     id: 415,
     slug: "pennywise_microfinance_bank",
-    name: "PENNYWISE MICROFINANCE BANK ",
+    name: "PENNYWISE MICROFINANCE BANK",
     code: "090196",
   },
   {
@@ -2554,7 +2589,7 @@ export const NIGERIAN_BANKS: Bank[] = [
     id: 423,
     slug: "premium_trust_bank",
     nubanCode: "000105",
-    name: "PREMIUM TRUST  BANK",
+    name: "PREMIUM TRUST BANK",
     code: "000031",
   },
   {
@@ -2573,6 +2608,7 @@ export const NIGERIAN_BANKS: Bank[] = [
   {
     id: 426,
     slug: "purplemoney_microfinance_bank",
+    historicalReason: "revoked",
     name: "PURPLEMONEY MICROFINANCE BANK",
     code: "090303",
   },
@@ -2597,7 +2633,7 @@ export const NIGERIAN_BANKS: Bank[] = [
   {
     id: 430,
     slug: "prisco_microfinance_bank",
-    name: "Prisco  Microfinance Bank",
+    name: "Prisco Microfinance Bank",
     code: "090481",
   },
   {
@@ -2669,7 +2705,7 @@ export const NIGERIAN_BANKS: Bank[] = [
   {
     id: 442,
     slug: "renmoney_microfinance_bank",
-    name: "RENMONEY MICROFINANCE BANK ",
+    name: "RENMONEY MICROFINANCE BANK",
     code: "090198",
   },
   {
@@ -2681,7 +2717,7 @@ export const NIGERIAN_BANKS: Bank[] = [
   {
     id: 444,
     slug: "rex_microfinance_bank",
-    name: "REX  Microfinance Bank",
+    name: "REX Microfinance Bank",
     code: "090449",
   },
   {
@@ -2729,7 +2765,7 @@ export const NIGERIAN_BANKS: Bank[] = [
   {
     id: 452,
     slug: "rima_growth_pathway_microfinance_bank",
-    name: "Rima Growth Pathway Microfinance Bank ",
+    name: "Rima Growth Pathway Microfinance Bank",
     code: "090515",
   },
   {
@@ -2747,12 +2783,14 @@ export const NIGERIAN_BANKS: Bank[] = [
   {
     id: 455,
     slug: "safegate_microfinance_bank",
+    historicalReason: "revoked",
     name: "SAFEGATE MICROFINANCE BANK",
     code: "090485",
   },
   {
     id: 456,
     slug: "safetrust",
+    historicalReason: "revoked",
     name: "SAFETRUST",
     code: "090006",
   },
@@ -2771,6 +2809,7 @@ export const NIGERIAN_BANKS: Bank[] = [
   {
     id: 459,
     slug: "seed_capital_microfinance_bank",
+    historicalReason: "revoked",
     name: "SEED CAPITAL MICROFINANCE BANK",
     code: "090112",
   },
@@ -2820,7 +2859,7 @@ export const NIGERIAN_BANKS: Bank[] = [
   {
     id: 467,
     slug: "spectrum_microfinance_bank",
-    name: "SPECTRUM MICROFINANCE BANK ",
+    name: "SPECTRUM MICROFINANCE BANK",
     code: "090436",
   },
   {
@@ -2852,6 +2891,7 @@ export const NIGERIAN_BANKS: Bank[] = [
   {
     id: 472,
     slug: "stanford_microfinance_bank",
+    historicalReason: "revoked",
     name: "STANFORD MICROFINANCE BANK",
     code: "090162",
   },
@@ -2870,7 +2910,7 @@ export const NIGERIAN_BANKS: Bank[] = [
   {
     id: 475,
     slug: "stellas_microfinance_bank",
-    name: "STELLAS MICROFINANCE BANK ",
+    name: "STELLAS MICROFINANCE BANK",
     code: "090262",
   },
   {
@@ -2889,7 +2929,7 @@ export const NIGERIAN_BANKS: Bank[] = [
   {
     id: 478,
     slug: "stockcorp_microfinance_bank",
-    name: "STOCKCORP  MICROFINANCE BANK",
+    name: "STOCKCORP MICROFINANCE BANK",
     code: "090340",
   },
   {
@@ -2956,6 +2996,7 @@ export const NIGERIAN_BANKS: Bank[] = [
   {
     id: 489,
     slug: "supreme_microfinance_bank_ltd",
+    historicalReason: "revoked",
     name: "Supreme Microfinance Bank Ltd",
     code: "090564",
   },
@@ -2968,6 +3009,7 @@ export const NIGERIAN_BANKS: Bank[] = [
   {
     id: 491,
     slug: "taj_bank",
+    nubanCode: "000302",
     name: "TAJ BANK",
     code: "000026",
   },
@@ -3028,6 +3070,7 @@ export const NIGERIAN_BANKS: Bank[] = [
   {
     id: 501,
     slug: "titan_trust_bank",
+    historicalReason: "merged",
     nubanCode: "000102",
     name: "TITAN TRUST BANK",
     code: "000025",
@@ -3035,6 +3078,7 @@ export const NIGERIAN_BANKS: Bank[] = [
   {
     id: 502,
     slug: "tofa_microfinance_bank",
+    historicalReason: "revoked",
     name: "TOFA MICROFINANCE BANK",
     code: "090714",
   },
@@ -3071,7 +3115,7 @@ export const NIGERIAN_BANKS: Bank[] = [
   {
     id: 508,
     slug: "trustfund_microfinance_bank",
-    name: "TRUSTFUND MICROFINANCE BANK ",
+    name: "TRUSTFUND MICROFINANCE BANK",
     code: "090276",
   },
   {
@@ -3083,7 +3127,7 @@ export const NIGERIAN_BANKS: Bank[] = [
   {
     id: 510,
     slug: "transpay_microfinance_bank",
-    name: "TransPay MICROFINANCE BANK ",
+    name: "TransPay MICROFINANCE BANK",
     code: "090708",
   },
   {
@@ -3107,7 +3151,7 @@ export const NIGERIAN_BANKS: Bank[] = [
   {
     id: 514,
     slug: "ucee_daily_trust_microfinance_bank",
-    name: "UCEE/DAILY TRUST MICROFINANCE BANK ",
+    name: "UCEE/DAILY TRUST MICROFINANCE BANK",
     code: "090706",
   },
   {
@@ -3137,7 +3181,7 @@ export const NIGERIAN_BANKS: Bank[] = [
   {
     id: 519,
     slug: "unilag_microfinance_bank",
-    name: "UNILAG  Microfinance Bank",
+    name: "UNILAG Microfinance Bank",
     code: "090452",
   },
   {
@@ -3194,7 +3238,7 @@ export const NIGERIAN_BANKS: Bank[] = [
   {
     id: 528,
     slug: "ummah_microfinance_bank",
-    name: "Ummah Microfinance Bank ",
+    name: "Ummah Microfinance Bank",
     code: "090609",
   },
   {
@@ -3236,6 +3280,7 @@ export const NIGERIAN_BANKS: Bank[] = [
   {
     id: 535,
     slug: "virtue_microfinance_bank",
+    historicalReason: "revoked",
     name: "VIRTUE MICROFINANCE BANK",
     code: "090150",
   },
@@ -3254,6 +3299,7 @@ export const NIGERIAN_BANKS: Bank[] = [
   {
     id: 538,
     slug: "verdant_microfinance_bank",
+    historicalReason: "revoked",
     name: "Verdant Microfinance Bank",
     code: "090474",
   },
@@ -3273,12 +3319,13 @@ export const NIGERIAN_BANKS: Bank[] = [
   {
     id: 541,
     slug: "wetland_microfinance_bank",
-    name: "WETLAND  MICROFINANCE BANK",
+    name: "WETLAND MICROFINANCE BANK",
     code: "090120",
   },
   {
     id: 542,
     slug: "winview_bank",
+    historicalReason: "revoked",
     name: "WINVIEW BANK",
     code: "090419",
   },
@@ -3321,7 +3368,7 @@ export const NIGERIAN_BANKS: Bank[] = [
   {
     id: 549,
     slug: "yobe_microfinance_bank",
-    name: "YOBE MICROFINANCE  BANK",
+    name: "YOBE MICROFINANCE BANK",
     code: "090252",
   },
   {
