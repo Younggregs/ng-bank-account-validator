@@ -45,6 +45,18 @@ const nuban = new Nuban(
 );
 ```
 
+### Runtime input validation
+
+Pass credentials as nonempty strings. API keys must contain only visible
+ASCII characters. Invalid keys and malformed client options throw during
+construction. Pass account numbers, bank codes and BINs as digit strings
+to preserve leading zeros. The package rejects whitespace and numeric inputs.
+
+Malformed request options or signals return `INVALID_REQUEST_OPTIONS` before
+any network call. Invalid bank lookups return `undefined`. Offline matching
+returns an empty array for an invalid account or bank list and skips custom
+entries missing a safe integer ID, nonblank name, slug, code or valid prefix.
+
 ### Timeouts and cancellation
 
 Both account and BIN requests default to 10 seconds, including reading the
@@ -300,7 +312,7 @@ if (!result.status && result.errorCode === ValidationErrorCode.RATE_LIMITED) {
 | Code | Meaning |
 | --- | --- |
 | `INVALID_ACCOUNT_NUMBER`, `INVALID_BANK_CODE`, `INVALID_CARD_BIN` | Input failed local validation |
-| `INVALID_TIMEOUT`, `UNSUPPORTED_PROVIDER` | Invalid request settings |
+| `INVALID_REQUEST_OPTIONS`, `INVALID_TIMEOUT`, `UNSUPPORTED_PROVIDER` | Invalid request settings |
 | `REQUEST_CANCELLED` | Caller aborted the request |
 | `REQUEST_TIMEOUT` | Local deadline elapsed or HTTP 408 or 504 |
 | `NETWORK_ERROR` | Connection or body transfer failed |
