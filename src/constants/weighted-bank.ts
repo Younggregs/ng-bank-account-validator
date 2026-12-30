@@ -4,6 +4,7 @@ export const WEIGHTED_NIGERIAN_BANKS: Bank[] = [
   {
     id: 1,
     slug: "access_bank",
+    nubanCode: "000044",
     name: "ACCESS BANK",
     code: "000014",
     oldCode: "044",
@@ -12,6 +13,7 @@ export const WEIGHTED_NIGERIAN_BANKS: Bank[] = [
   {
     id: 2,
     slug: "access_diamond_bank",
+    nubanCode: "000063",
     name: "ACCESS(DIAMOND) BANK",
     code: "000014",
     oldCode: "063",
@@ -20,6 +22,7 @@ export const WEIGHTED_NIGERIAN_BANKS: Bank[] = [
   {
     id: 3,
     slug: "citi_bank",
+    nubanCode: "000023",
     name: "CITI BANK",
     code: "000009",
     oldCode: "023",
@@ -28,6 +31,7 @@ export const WEIGHTED_NIGERIAN_BANKS: Bank[] = [
   {
     id: 4,
     slug: "ecobank",
+    nubanCode: "000050",
     name: "ECOBANK NIGERIA",
     code: "000010",
     oldCode: "050",
@@ -36,6 +40,7 @@ export const WEIGHTED_NIGERIAN_BANKS: Bank[] = [
   {
     id: 5,
     slug: "enterprise_bank",
+    nubanCode: "000084",
     name: "ENTERPRISE BANK",
     code: "000019",
     oldCode: "084",
@@ -44,6 +49,7 @@ export const WEIGHTED_NIGERIAN_BANKS: Bank[] = [
   {
     id: 6,
     slug: "fidelity_bank",
+    nubanCode: "000070",
     name: "FIDELITY BANK",
     code: "000007",
     oldCode: "070",
@@ -52,6 +58,7 @@ export const WEIGHTED_NIGERIAN_BANKS: Bank[] = [
   {
     id: 7,
     slug: "first_bank_of_nigeria",
+    nubanCode: "000011",
     name: "FIRST BANK OF NIGERIA",
     code: "000016",
     oldCode: "011",
@@ -60,6 +67,7 @@ export const WEIGHTED_NIGERIAN_BANKS: Bank[] = [
   {
     id: 8,
     slug: "first_city_monument_bank",
+    nubanCode: "000214",
     name: "FIRST CITY MONUMENT BANK",
     code: "000003",
     oldCode: "214",
@@ -68,6 +76,7 @@ export const WEIGHTED_NIGERIAN_BANKS: Bank[] = [
   {
     id: 9,
     slug: "globus_bank",
+    nubanCode: "000103",
     name: "GLOBUS BANK",
     code: "000027",
     oldCode: "103",
@@ -76,6 +85,7 @@ export const WEIGHTED_NIGERIAN_BANKS: Bank[] = [
   {
     id: 10,
     slug: "guarantee_trust_bank",
+    nubanCode: "000058",
     name: "GUARANTY TRUST BANK",
     code: "000013",
     oldCode: "058",
@@ -84,6 +94,7 @@ export const WEIGHTED_NIGERIAN_BANKS: Bank[] = [
   {
     id: 11,
     slug: "heritage_bank",
+    nubanCode: "000030",
     name: "HERITAGE BANK",
     code: "000020",
     oldCode: "030",
@@ -92,6 +103,7 @@ export const WEIGHTED_NIGERIAN_BANKS: Bank[] = [
   {
     id: 12,
     slug: "jaiz_bank",
+    nubanCode: "000301",
     name: "JAIZ BANK",
     code: "000006",
     oldCode: "301",
@@ -100,6 +112,7 @@ export const WEIGHTED_NIGERIAN_BANKS: Bank[] = [
   {
     id: 13,
     slug: "keystone_bank",
+    nubanCode: "000082",
     name: "KEYSTONE BANK",
     code: "000002",
     oldCode: "082",
@@ -108,6 +121,7 @@ export const WEIGHTED_NIGERIAN_BANKS: Bank[] = [
   {
     id: 14,
     slug: "lotus_bank",
+    nubanCode: "000303",
     name: "LOTUS BANK",
     code: "000029",
     oldCode: "303",
@@ -124,6 +138,7 @@ export const WEIGHTED_NIGERIAN_BANKS: Bank[] = [
   {
     id: 16,
     slug: "optimus_bank",
+    nubanCode: "000107",
     name: "OPTIMUS BANK",
     code: "000036",
     oldCode: "107",
@@ -132,6 +147,7 @@ export const WEIGHTED_NIGERIAN_BANKS: Bank[] = [
   {
     id: 17,
     slug: "parallex_bank",
+    nubanCode: "000104",
     name: "PARALLEX BANK",
     code: "000030",
     oldCode: "104",
@@ -140,6 +156,7 @@ export const WEIGHTED_NIGERIAN_BANKS: Bank[] = [
   {
     id: 18,
     slug: "polaris_bank",
+    nubanCode: "000076",
     name: "POLARIS BANK",
     code: "000008",
     oldCode: "076",
@@ -148,6 +165,7 @@ export const WEIGHTED_NIGERIAN_BANKS: Bank[] = [
   {
     id: 19,
     slug: "premium_trust_bank",
+    nubanCode: "000105",
     name: "PREMIUM TRUST  BANK",
     code: "000031",
     oldCode: "105",
@@ -156,6 +174,7 @@ export const WEIGHTED_NIGERIAN_BANKS: Bank[] = [
   {
     id: 20,
     slug: "providus_bank",
+    nubanCode: "000101",
     name: "PROVIDUS BANK",
     code: "000023",
     oldCode: "101",
@@ -164,6 +183,7 @@ export const WEIGHTED_NIGERIAN_BANKS: Bank[] = [
   {
     id: 21,
     slug: "signature_bank",
+    nubanCode: "000106",
     name: "SIGNATURE BANK",
     code: "000034",
     oldCode: "106",
@@ -172,6 +192,7 @@ export const WEIGHTED_NIGERIAN_BANKS: Bank[] = [
   {
     id: 22,
     slug: "stanbic_ibtc_bank",
+    nubanCode: "000221",
     name: "STANBIC IBTC BANK",
     code: "000012",
     oldCode: "221",
@@ -180,6 +201,7 @@ export const WEIGHTED_NIGERIAN_BANKS: Bank[] = [
   {
     id: 23,
     slug: "standard_chartered_bank",
+    nubanCode: "000068",
     name: "STANDARD CHARTERED BANK",
     code: "000021",
     oldCode: "068",
@@ -188,6 +210,7 @@ export const WEIGHTED_NIGERIAN_BANKS: Bank[] = [
   {
     id: 24,
     slug: "sterling_bank",
+    nubanCode: "000232",
     name: "STERLING BANK",
     code: "000001",
     oldCode: "232",
@@ -196,6 +219,7 @@ export const WEIGHTED_NIGERIAN_BANKS: Bank[] = [
   {
     id: 25,
     slug: "suntrust_bank",
+    nubanCode: "000100",
     name: "SUNTRUST",
     code: "000022",
     oldCode: "100",
@@ -204,6 +228,7 @@ export const WEIGHTED_NIGERIAN_BANKS: Bank[] = [
   {
     id: 26,
     slug: "titan_trust_bank",
+    nubanCode: "000102",
     name: "TITAN TRUST BANK",
     code: "000025",
     oldCode: "102",
@@ -212,6 +237,7 @@ export const WEIGHTED_NIGERIAN_BANKS: Bank[] = [
   {
     id: 27,
     slug: "union_bank",
+    nubanCode: "000032",
     name: "UNION BANK",
     code: "000018",
     oldCode: "032",
@@ -220,6 +246,7 @@ export const WEIGHTED_NIGERIAN_BANKS: Bank[] = [
   {
     id: 28,
     slug: "united_bank_for_africa",
+    nubanCode: "000033",
     name: "UNITED BANK FOR AFRICA",
     code: "000004",
     oldCode: "033",
@@ -228,6 +255,7 @@ export const WEIGHTED_NIGERIAN_BANKS: Bank[] = [
   {
     id: 29,
     slug: "unity_bank",
+    nubanCode: "000215",
     name: "UNITY BANK",
     code: "000011",
     oldCode: "215",
@@ -236,6 +264,7 @@ export const WEIGHTED_NIGERIAN_BANKS: Bank[] = [
   {
     id: 30,
     slug: "wema_bank",
+    nubanCode: "000035",
     name: "WEMA BANK",
     code: "000017",
     oldCode: "035",
@@ -244,6 +273,7 @@ export const WEIGHTED_NIGERIAN_BANKS: Bank[] = [
   {
     id: 31,
     slug: "zenith_bank",
+    nubanCode: "000057",
     name: "ZENITH BANK",
     code: "000015",
     oldCode: "057",

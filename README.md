@@ -80,6 +80,16 @@ const cardInfo = await nuban.resolveCardBin("123456");
 
 ### Get Possible Banks for NUBAN
 
+Offline lookup checks only entries with an explicit `nubanCode`. The bundled
+mapping covers 30 deposit money bank entries using the existing institution
+codes. Other entries remain available through `getBank`. A checksum match
+cannot confirm account existence or ownership.
+
+For custom banks, add `nubanCode` alongside the directory identifier `code`.
+Under the [CBN standard](https://www.cbn.gov.ng/out/2020/psmd/revised%20standards%20on%20nigeria%20uniform%20bank%20account%20number%20(nuban)%20for%20banks%20and%20other%20financial%20institutions%20.pdf),
+prefix a three-digit DMB institution code with `000` (011 becomes 000011)
+or a five-digit OFI institution code with `9` (50547 becomes 950547).
+
 ```typescript
 // Get all possible banks for an account number
 const possibleBanks = Nuban.getPossibleNubanBanks("0123456789");
@@ -155,7 +165,8 @@ interface Bank {
   id: number;
   slug: string;
   name: string;
-  code: string; // New 6 Digit Codes.
+  code: string; // Directory identifier
+  nubanCode?: string; // Six-digit CBN checksum prefix
   oldCode?: string; // Old 3 Digit Codes.
   weight?: number;
 }
