@@ -26,7 +26,7 @@ describe.each([
 
   it("returns boolean false on provider failure despite HTTP 200", async () => {
     respond({ status: failure, message: "Failed", data });
-    expect(await resolve()).toEqual({ status: false, message: "Failed" });
+    expect(await resolve()).toEqual({ status: false, errorCode: "PROVIDER_ERROR", message: "Failed" });
   });
 
   it.each([

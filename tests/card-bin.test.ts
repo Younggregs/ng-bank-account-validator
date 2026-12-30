@@ -58,7 +58,7 @@ it.each([
   [PaymentProvider.PAYSTACK, false],
 ] as const)("preserves %s failures without reading issuer fields", async (provider, status) => {
   const result = await resolve({ status, message: "Unavailable", data: null }, provider);
-  expect(result).toEqual({ status: false, message: "Unavailable" });
+  expect(result).toEqual({ status: false, errorCode: "PROVIDER_ERROR", message: "Unavailable" });
 });
 
 it("normalizes Paystack and retains linked bank IDs", async () => {

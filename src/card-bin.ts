@@ -1,3 +1,4 @@
+import { failure, ValidationErrorCode } from "./errors";
 import { CardBinResponse, CardBrand, CardType, PaymentProvider } from "./types";
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -48,14 +49,14 @@ export function parseCardBin(
   provider: PaymentProvider,
   bin: string
 ): CardBinResponse {
-  const invalid = { status: false, message: "Invalid card BIN response" };
+  const invalid = failure(ValidationErrorCode.INVALID_RESPONSE, "Invalid card BIN response");
   if (!isRecord(response)) return invalid;
   const message = clean(response.message);
   if (!message) return invalid;
 
   const flutterwave = provider === PaymentProvider.FLUTTERWAVE;
   if (response.status === (flutterwave ? "error" : false)) {
-    return { status: false, message };
+    return failure(ValidationErrorCode.PROVIDER_ERROR, message);
   }
   const data = response.data;
   if (

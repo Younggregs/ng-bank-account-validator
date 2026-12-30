@@ -25,7 +25,7 @@ describe.each(Object.values(PaymentProvider))("%s", provider => {
     jest.advanceTimersByTime(1);
     expect(signal.aborted).toBe(true);
     expect(await pending).toMatchObject({
-      status: false, message: expect.stringContaining("timed out after 10000 ms"),
+      status: false, errorCode: "REQUEST_TIMEOUT", message: expect.stringContaining("timed out after 10000 ms"),
     });
   });
 
@@ -45,6 +45,7 @@ describe.each(Object.values(PaymentProvider))("%s", provider => {
     controller.abort();
     const result = await new Nuban("test", provider).resolveCardBin("123456", { signal: controller.signal });
     expect(result.status).toBe(false);
+    expect(result.errorCode).toBe("REQUEST_CANCELLED");
     expect(result.message).toContain("Request cancelled");
     expect(fetch).not.toHaveBeenCalled();
     expect(jest.getTimerCount()).toBe(0);
@@ -58,6 +59,7 @@ describe.each(Object.values(PaymentProvider))("%s", provider => {
     controller.abort("private reason");
     const result = await pending;
     expect(result.status).toBe(false);
+    expect(result.errorCode).toBe("REQUEST_CANCELLED");
     expect(result.message).toContain("Request cancelled");
     expect(result.message).not.toContain("private reason");
     expect(remove).toHaveBeenCalledWith("abort", expect.any(Function));
@@ -89,6 +91,7 @@ it.each([0, -1, 1.5, NaN, Infinity, 2147483648])("rejects timeout %s", async tim
   expect(() => new Nuban("test", provider, { timeoutMs })).toThrow(RangeError);
   const result = await new Nuban("test", provider).resolveCardBin("123456", { timeoutMs });
   expect(result.status).toBe(false);
+  expect(result.errorCode).toBe("INVALID_TIMEOUT");
   expect(result.message).toContain("timeoutMs");
   expect(fetch).not.toHaveBeenCalled();
 });

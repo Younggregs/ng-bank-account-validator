@@ -231,6 +231,7 @@ export enum BankProperty {
 ```typescript
 interface AccountValidationResponse {
   status: boolean;
+  errorCode?: ValidationErrorCode;
   message: string;
   data?: {
     account_number: string;
@@ -266,6 +267,7 @@ enum CardBrand {
 ```typescript
 interface CardBinResponse {
   status: boolean;
+  errorCode?: ValidationErrorCode;
   message: string;
   data?: {
     bin: string;
@@ -281,16 +283,35 @@ interface CardBinResponse {
 
 ## Error Handling
 
-The package includes comprehensive error handling:
+Both lookup methods resolve failures with `status: false`, a message and
+an `errorCode`. Successful results omit the code. Use the exported enum
+for program logic because message wording can change. Constructor errors
+still throw synchronously.
 
 ```typescript
-try {
-  const result = await nuban.validateAccount("invalid", "057");
-} catch (error) {
-  // Handles API errors, network issues, etc.
-  console.error(error);
+import { ValidationErrorCode } from "ng-bank-account-validator";
+
+const result = await nuban.validateAccount("0123456789", "057");
+if (!result.status && result.errorCode === ValidationErrorCode.RATE_LIMITED) {
+  console.warn("Too many requests. Please try again later.");
 }
 ```
+
+| Code | Meaning |
+| --- | --- |
+| `INVALID_ACCOUNT_NUMBER`, `INVALID_BANK_CODE`, `INVALID_CARD_BIN` | Input failed local validation |
+| `INVALID_TIMEOUT`, `UNSUPPORTED_PROVIDER` | Invalid request settings |
+| `REQUEST_CANCELLED` | Caller aborted the request |
+| `REQUEST_TIMEOUT` | Local deadline elapsed or HTTP 408 or 504 |
+| `NETWORK_ERROR` | Connection or body transfer failed |
+| `AUTHENTICATION_FAILED`, `PERMISSION_DENIED` | HTTP 401 or 403 respectively |
+| `RATE_LIMITED` | HTTP 429 |
+| `PROVIDER_UNAVAILABLE` | Other HTTP 5xx errors |
+| `PROVIDER_ERROR` | Provider reported failure or returned another unsuccessful HTTP status |
+| `INVALID_RESPONSE` | Invalid JSON, missing fields or mismatched identifiers |
+| `UNKNOWN_ERROR` | Unexpected internal failure |
+
+A provider rejection alone cannot establish that an account does not exist.
 
 ## Contributing
 
