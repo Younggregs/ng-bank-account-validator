@@ -122,6 +122,30 @@ const cardInfo = await nuban.resolveCardBin("123456");
 // }
 ```
 
+### Offline checksum validation
+
+No API key or network request is needed. Pass digit strings to preserve leading
+zeros. Use the institution's six-digit CBN checksum prefix (`bank.nubanCode`).
+Directory identifiers (`bank.code`) can look identical in format but produce
+different check digits.
+
+```typescript
+import { generateCheckDigit, validateChecksum } from "ng-bank-account-validator";
+
+const serial = "000001457";
+const prefix = "000011";
+const digit = generateCheckDigit(serial, prefix); // 9
+validateChecksum(serial + digit, prefix); // true
+validateChecksum("0000014570", prefix); // false
+```
+
+The same functions are available as `Nuban.generateCheckDigit` and
+`Nuban.validateChecksum`. Generation requires exactly nine serial digits
+and returns a number from 0 to 9. Malformed arguments throw a `TypeError`.
+Validation requires ten account digits and returns `false` for malformed
+arguments or a mismatched check digit. Neither function checks whether the
+institution code is assigned or the account exists.
+
 ### Get Possible Banks for NUBAN
 
 Offline lookup skips historical records and entries without a checksum prefix.
@@ -217,6 +241,8 @@ constructor(apiKey: string, paymentProvider: PaymentProvider, options?: NubanOpt
 
 - `validateAccount(accountNumber: string, bankCode: string, options?: RequestOptions): Promise<AccountValidationResponse>`
 - `resolveCardBin(firstSixDigits: string, options?: RequestOptions): Promise<CardBinResponse>`
+- `static generateCheckDigit(serial: string, nubanCode: string): number`
+- `static validateChecksum(accountNumber: string, nubanCode: string): boolean`
 - `static getPossibleNubanBanks(accountNumber: string, banks?: Bank[]): Bank[]`
 - `static rankBanks(banks?: readonly Bank[], weightsBySlug?: Readonly<Record<string, number>>): Bank[]`
 - `static getBank(value: string, property: BankProperty): Bank | undefined`

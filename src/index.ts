@@ -1,4 +1,12 @@
 import {
+  generateCheckDigit,
+  isAccountNumber,
+  isNubanCode,
+  matchesChecksum,
+  validateChecksum,
+} from "./checksum";
+export { generateCheckDigit, validateChecksum } from "./checksum";
+import {
   failure,
   httpError,
   RequestError,
@@ -8,8 +16,6 @@ import {
 export { ValidationErrorCode } from "./errors";
 import {
   CARD_BIN_URL,
-  NUBAN_LENGTH,
-  NUBAN_SERIAL_CODE_LENGTH,
   VALIDATION_URL,
 } from "./constants";
 import { parseCardBin } from "./card-bin";
@@ -54,10 +60,6 @@ function hasBankFields(bank: Bank): boolean {
     typeof bank.slug === "string" && bank.slug.trim() !== "" &&
     typeof bank.code === "string" && bank.code.trim() !== ""
   );
-}
-
-function isAccountNumber(value: unknown): value is string {
-  return typeof value === "string" && value.length === NUBAN_LENGTH && /^\d+$/.test(value);
 }
 
 function checkTimeout(timeoutMs: number): number {
@@ -219,6 +221,16 @@ class Nuban {
     }
   }
 
+  /** Generate a check digit offline. Throws TypeError for malformed inputs. */
+  static generateCheckDigit(serial: string, nubanCode: string): number {
+    return generateCheckDigit(serial, nubanCode);
+  }
+
+  /** Check checksum compatibility offline. This cannot establish account ownership. */
+  static validateChecksum(accountNumber: string, nubanCode: string): boolean {
+    return validateChecksum(accountNumber, nubanCode);
+  }
+
   /**
    * Gets all possible Nigerian banks that could have issued a NUBAN account number
    * based on CBN's NUBAN algorithm standard
@@ -244,9 +256,8 @@ class Nuban {
     return banks.filter((bank) =>
       hasBankFields(bank) &&
       !bank.historicalReason &&
-      typeof bank.nubanCode === "string" &&
-      /^(?:000|9[0-9]{2})[0-9]{3}$/.test(bank.nubanCode) &&
-      Nuban.isPossibleNubanBank(accountNumber, bank.nubanCode)
+      isNubanCode(bank.nubanCode) &&
+      matchesChecksum(accountNumber, bank.nubanCode)
     );
   }
 
@@ -489,101 +500,6 @@ class Nuban {
       message,
       data: { ...data, account_number: accountNumber, account_name: data.account_name },
     };
-  }
-
-  /**
-   * Generates a seed array for NUBAN validation based on CBN's algorithm
-   * @param length - Length of the seed array to generate
-   * @returns Array of repeating checksum weights (3, 7, 3)
-   * @private
-   *
-   * @example
-   * [3, 7, 3, 3, 7, 3, 3, 7, 3]
-   */
-  private static generateSeed(length: number): number[] {
-    const weights = [3, 7, 3];
-
-    return Array.from(
-      { length },
-      (_, i) => weights[i % weights.length]
-    );
-  }
-
-  /**
-   * Validates the NUBAN serial code format
-   * @param nubanSerialCode - 9-digit NUBAN serial code
-   * @throws {Error} If serial code is invalid or exceeds maximum length
-   * @returns true if the serial code is valid
-   * @private
-   */
-  private static validateNubanSerialCode(nubanSerialCode: string): boolean {
-    if (!nubanSerialCode || nubanSerialCode.length > NUBAN_SERIAL_CODE_LENGTH) {
-      throw new Error(
-        `Nuban serial code should not be more than ${NUBAN_SERIAL_CODE_LENGTH} digits`
-      );
-    }
-    return true;
-  }
-
-  /**
-   * Generates the check digit for a NUBAN account number using CBN's algorithm
-   * @see {@link https://www.cbn.gov.ng/out/2020/psmd/revised%20standards%20on%20nigeria%20uniform%20bank%20account%20number%20(nuban)%20for%20banks%20and%20other%20financial%20institutions%20.pdf CBN NUBAN Standard}
-   * @param nubanSerialCode - First 9 digits of the account number
-   * @param bankCode - 6-digit bank code
-   * @returns The check digit (last digit) of the NUBAN
-   * @private
-   *
-   * @example
-   * ```typescript
-   * const checkDigit = Nuban.generateCheckDigit('123456789', '000014');
-   * // Returns a number between 0-9
-   * ```
-   */
-  private static generateCheckDigit(
-    nubanSerialCode: string,
-    bankCode: string
-  ): number {
-    this.validateNubanSerialCode(nubanSerialCode);
-
-    const paddedCode = nubanSerialCode.padStart(NUBAN_SERIAL_CODE_LENGTH, "0");
-    const crypto = bankCode + paddedCode;
-    const seed = this.generateSeed(crypto.length);
-
-    // Step 1: Calculate
-    // A*3+B*7+C*3+D*3+E*7+F*3+G*3+H*7+I*3+J*3+K*7+L*3+M*3+N*7+O*3.
-    const cryptoSum = crypto
-      .split("")
-      .reduce((sum, digit, index) => sum + seed[index] * Number(digit), 0);
-
-    // Step 2: Calculate Modulo 10 of your result i.e. the remainder after dividing by 10
-    const modulo = cryptoSum % 10;
-
-    // Step 3: Subtract the remainder from 10.
-    // Step 4: Use 0 if the resulting check digit is 10.
-    return (10 - modulo) % 10;
-  }
-
-  /**
-   * Checks if a bank could have issued a specific NUBAN account number
-   * @param accountNumber - Complete 10-digit NUBAN account number
-   * @param bankCode - 6-digit bank code to validate against
-   * @returns boolean indicating if the bank could have issued the account number
-   * @private
-   *
-   * @example
-   * ```typescript
-   * const isValid = Nuban.isPossibleNubanBank('0123456789', '000014');
-   * // Returns true if the check digit matches the bank's algorithm
-   * ```
-   */
-  private static isPossibleNubanBank(
-    accountNumber: string,
-    bankCode: string
-  ): boolean {
-    const nubanSerialCode = accountNumber.substring(0, 9);
-    const checkDigit = this.generateCheckDigit(nubanSerialCode, bankCode);
-
-    return checkDigit === Number(accountNumber[9]);
   }
 }
 
