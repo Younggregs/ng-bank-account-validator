@@ -1,3 +1,5 @@
+import type { ValidationErrorCode } from "./errors";
+
 export interface Bank {
   id: number;
   slug: string;
@@ -22,6 +24,7 @@ export enum PaymentProvider {
 
 export interface AccountValidationResponse {
   status: boolean;
+  errorCode?: ValidationErrorCode;
   message: string;
   data?: {
     account_number: string;
@@ -45,6 +48,7 @@ export enum CardBrand {
 
 export interface CardBinResponse {
   status: boolean;
+  errorCode?: ValidationErrorCode;
   message: string;
   data?: {
     bin: string;

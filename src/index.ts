@@ -1,4 +1,12 @@
 import {
+  failure,
+  httpError,
+  RequestError,
+  requestFailure,
+  ValidationErrorCode,
+} from "./errors";
+export { ValidationErrorCode } from "./errors";
+import {
   CARD_BIN_URL,
   NUBAN_LENGTH,
   NUBAN_SERIAL_CODE_LENGTH,
@@ -91,7 +99,7 @@ class Nuban {
    *
    * // Invalid account number
    * const invalid = await nuban.validateAccount('12345', '057');
-   * // { status: false, message: 'Invalid account number, digits should be exactly 10' }
+   * // { status: false, errorCode: 'INVALID_ACCOUNT_NUMBER', message: 'Invalid account number, digits should be exactly 10' }
    * ```
    */
   async validateAccount(
@@ -101,17 +109,21 @@ class Nuban {
   ): Promise<AccountValidationResponse> {
     try {
       if (!this.validateNuban(accountNumber)) {
-        return {
-          status: false,
-          message: "Invalid account number, digits should be exactly 10",
-        };
+        return failure(
+          ValidationErrorCode.INVALID_ACCOUNT_NUMBER,
+          "Invalid account number, digits should be exactly 10"
+        );
+      }
+
+      if (!Object.values(PaymentProvider).includes(this.paymentProvider)) {
+        return failure(ValidationErrorCode.UNSUPPORTED_PROVIDER, "Unsupported payment provider");
       }
 
       if (!this.validateBankCode(bankCode)) {
-        return {
-          status: false,
-          message: `Invalid bank code for payment provider - ${this.paymentProvider}`,
-        };
+        return failure(
+          ValidationErrorCode.INVALID_BANK_CODE,
+          `Invalid bank code for payment provider - ${this.paymentProvider}`
+        );
       }
 
       const queryMethod = {
@@ -119,21 +131,9 @@ class Nuban {
         [PaymentProvider.FLUTTERWAVE]: this.flutterwaveQuery,
       }[this.paymentProvider];
 
-      if (!queryMethod) {
-        return {
-          status: false,
-          message: "Unsupported payment provider",
-        };
-      }
-
       return await queryMethod.call(this, accountNumber, bankCode, options);
     } catch (error) {
-      const errorMessage =
-        error instanceof Error ? error.message : String(error);
-      return {
-        status: false,
-        message: `Account validation failed - ${errorMessage}`,
-      };
+      return requestFailure(error, "Account validation failed");
     }
   }
 
@@ -169,10 +169,14 @@ class Nuban {
     try {
       // Validate input
       if (typeof firstSixDigits !== "string" || !/^\d{6}$/.test(firstSixDigits)) {
-        return {
-          status: false,
-          message: "Invalid card BIN - must be exactly 6 digits",
-        };
+        return failure(
+          ValidationErrorCode.INVALID_CARD_BIN,
+          "Invalid card BIN - must be exactly 6 digits"
+        );
+      }
+
+      if (!Object.values(PaymentProvider).includes(this.paymentProvider)) {
+        return failure(ValidationErrorCode.UNSUPPORTED_PROVIDER, "Unsupported payment provider");
       }
 
       const url = `${CARD_BIN_URL[this.paymentProvider]}${firstSixDigits}`;
@@ -180,12 +184,7 @@ class Nuban {
       const data = await this.requestJson(url, options);
       return parseCardBin(data, this.paymentProvider, firstSixDigits);
     } catch (error) {
-      const errorMessage =
-        error instanceof Error ? error.message : String(error);
-      return {
-        status: false,
-        message: `Card bin resolution failed - ${errorMessage}`,
-      };
+      return requestFailure(error, "Card bin resolution failed");
     }
   }
 
@@ -257,14 +256,26 @@ class Nuban {
     { timeoutMs = this.timeoutMs, signal }: RequestOptions,
     body?: Record<string, string>
   ): Promise<unknown> {
-    checkTimeout(timeoutMs);
-    if (signal?.aborted) throw new Error("Request cancelled");
+    try {
+      checkTimeout(timeoutMs);
+    } catch (error) {
+      if (error instanceof RangeError) {
+        throw new RequestError(ValidationErrorCode.INVALID_TIMEOUT, error.message);
+      }
+      throw error;
+    }
+    const cancelled = () =>
+      new RequestError(ValidationErrorCode.REQUEST_CANCELLED, "Request cancelled");
+    if (signal?.aborted) throw cancelled();
 
     const controller = new AbortController();
-    const cancel = () => controller.abort(new Error("Request cancelled"));
+    const cancel = () => controller.abort(cancelled());
     signal?.addEventListener("abort", cancel, { once: true });
     const timer = setTimeout(() => {
-      controller.abort(new Error(`Request timed out after ${timeoutMs} ms`));
+      controller.abort(new RequestError(
+        ValidationErrorCode.REQUEST_TIMEOUT,
+        `Request timed out after ${timeoutMs} ms`
+      ));
     }, timeoutMs);
 
     try {
@@ -278,13 +289,18 @@ class Nuban {
         signal: controller.signal,
       });
       if (!response.ok) {
-        throw new Error(`HTTP error! status: ${response.status}`);
+        throw httpError(response.status);
       }
       // Keep cancellation active until the response body has been read.
       return await response.json();
     } catch (error) {
       if (controller.signal.aborted) throw controller.signal.reason;
-      throw error;
+      if (error instanceof RequestError) throw error;
+      // Native fetch can create JSON errors in a different JavaScript realm.
+      if (error && typeof error === "object" && "name" in error && error.name === "SyntaxError") {
+        throw new RequestError(ValidationErrorCode.INVALID_RESPONSE, "Invalid JSON response");
+      }
+      throw new RequestError(ValidationErrorCode.NETWORK_ERROR, "Network request failed");
     } finally {
       clearTimeout(timer);
       signal?.removeEventListener("abort", cancel);
@@ -308,16 +324,8 @@ class Nuban {
       VALIDATION_URL[this.paymentProvider]
     }?account_number=${accountNumber}&bank_code=${bankCode}`;
 
-    try {
-      const data = await this.requestJson(url, options);
-      return this.validateApiResponse(data, accountNumber);
-    } catch (error) {
-      throw new Error(
-        `Paystack API error: ${
-          error instanceof Error ? error.message : String(error)
-        }`
-      );
-    }
+    const data = await this.requestJson(url, options);
+    return this.validateApiResponse(data, accountNumber);
   }
 
   /**
@@ -334,19 +342,11 @@ class Nuban {
   ) {
     const url = VALIDATION_URL[this.paymentProvider];
 
-    try {
-      const data = await this.requestJson(url, options, {
-        account_number: accountNumber,
-        account_bank: bankCode,
-      });
-      return this.validateApiResponse(data, accountNumber);
-    } catch (error) {
-      throw new Error(
-        `Flutterwave API error: ${
-          error instanceof Error ? error.message : String(error)
-        }`
-      );
-    }
+    const data = await this.requestJson(url, options, {
+      account_number: accountNumber,
+      account_bank: bankCode,
+    });
+    return this.validateApiResponse(data, accountNumber);
   }
 
   /**
@@ -395,7 +395,7 @@ class Nuban {
   ): AccountValidationResponse {
     const paystack = this.paymentProvider === PaymentProvider.PAYSTACK;
     const provider = paystack ? "Paystack" : "Flutterwave";
-    const invalid = new Error(`Invalid ${provider} response format`);
+    const invalid = new RequestError(ValidationErrorCode.INVALID_RESPONSE, `Invalid ${provider} response format`);
 
     if (
       !response || typeof response !== "object" ||
@@ -407,7 +407,7 @@ class Nuban {
 
     const { status, message } = response;
     if (status === (paystack ? false : "error")) {
-      return { status: false, message };
+      return failure(ValidationErrorCode.PROVIDER_ERROR, message);
     }
     if (status !== (paystack ? true : "success") || !("data" in response)) {
       throw invalid;
