@@ -17,6 +17,22 @@ import {
   PaymentProvider,
 } from "./types";
 
+export interface NubanOptions {
+  /** Request timeout in milliseconds. Defaults to 10,000. */
+  timeoutMs?: number;
+}
+
+export interface RequestOptions extends NubanOptions {
+  signal?: AbortSignal;
+}
+
+function checkTimeout(timeoutMs: number): number {
+  if (!Number.isInteger(timeoutMs) || timeoutMs < 1 || timeoutMs > 2_147_483_647) {
+    throw new RangeError("timeoutMs must be an integer from 1 to 2147483647");
+  }
+  return timeoutMs;
+}
+
 /**
  * Nigerian NUBAN Account Validator
  * @class Nuban
@@ -24,6 +40,7 @@ import {
  * NUBAN algorithm and bank APIs
  */
 class Nuban {
+  private readonly timeoutMs: number;
   private readonly apiKey: string;
   private readonly paymentProvider: PaymentProvider;
   static banks: Bank[] = NIGERIAN_BANKS;
@@ -44,11 +61,16 @@ class Nuban {
    * const nuban = new Nuban('FLWSECK_TEST-...', PaymentProvider.FLUTTERWAVE);
    * ```
    */
-  constructor(apiKey: string, paymentProvider: PaymentProvider) {
+  constructor(
+    apiKey: string,
+    paymentProvider: PaymentProvider,
+    { timeoutMs = 10_000 }: NubanOptions = {}
+  ) {
     if (!apiKey || !paymentProvider) {
       throw new Error("API Key and Payment Provider are required");
     }
 
+    this.timeoutMs = checkTimeout(timeoutMs);
     this.apiKey = apiKey;
     this.paymentProvider = paymentProvider;
   }
@@ -74,7 +96,8 @@ class Nuban {
    */
   async validateAccount(
     accountNumber: string,
-    bankCode: string
+    bankCode: string,
+    options: RequestOptions = {}
   ): Promise<AccountValidationResponse> {
     try {
       if (!this.validateNuban(accountNumber)) {
@@ -103,7 +126,7 @@ class Nuban {
         };
       }
 
-      return await queryMethod.call(this, accountNumber, bankCode);
+      return await queryMethod.call(this, accountNumber, bankCode, options);
     } catch (error) {
       const errorMessage =
         error instanceof Error ? error.message : String(error);
@@ -139,7 +162,10 @@ class Nuban {
    * // }
    * ```
    */
-  async resolveCardBin(firstSixDigits: string): Promise<CardBinResponse> {
+  async resolveCardBin(
+    firstSixDigits: string,
+    options: RequestOptions = {}
+  ): Promise<CardBinResponse> {
     try {
       // Validate input
       if (typeof firstSixDigits !== "string" || !/^\d{6}$/.test(firstSixDigits)) {
@@ -151,19 +177,8 @@ class Nuban {
 
       const url = `${CARD_BIN_URL[this.paymentProvider]}${firstSixDigits}`;
 
-      const response = await fetch(url, {
-        method: "GET",
-        headers: {
-          Authorization: `Bearer ${this.apiKey}`,
-          "Content-Type": "application/json",
-        },
-      });
-
-      if (!response.ok) {
-        throw new Error(`HTTP error! status: ${response.status}`);
-      }
-
-      return parseCardBin(await response.json(), this.paymentProvider, firstSixDigits);
+      const data = await this.requestJson(url, options);
+      return parseCardBin(data, this.paymentProvider, firstSixDigits);
     } catch (error) {
       const errorMessage =
         error instanceof Error ? error.message : String(error);
@@ -237,6 +252,45 @@ class Nuban {
       : this.banks.find(bankSearchMap[property]);
   }
 
+  private async requestJson(
+    url: string,
+    { timeoutMs = this.timeoutMs, signal }: RequestOptions,
+    body?: Record<string, string>
+  ): Promise<unknown> {
+    checkTimeout(timeoutMs);
+    if (signal?.aborted) throw new Error("Request cancelled");
+
+    const controller = new AbortController();
+    const cancel = () => controller.abort(new Error("Request cancelled"));
+    signal?.addEventListener("abort", cancel, { once: true });
+    const timer = setTimeout(() => {
+      controller.abort(new Error(`Request timed out after ${timeoutMs} ms`));
+    }, timeoutMs);
+
+    try {
+      const response = await fetch(url, {
+        method: body ? "POST" : "GET",
+        headers: {
+          Authorization: `Bearer ${this.apiKey}`,
+          "Content-Type": "application/json",
+        },
+        body: body && JSON.stringify(body),
+        signal: controller.signal,
+      });
+      if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`);
+      }
+      // Keep cancellation active until the response body has been read.
+      return await response.json();
+    } catch (error) {
+      if (controller.signal.aborted) throw controller.signal.reason;
+      throw error;
+    } finally {
+      clearTimeout(timer);
+      signal?.removeEventListener("abort", cancel);
+    }
+  }
+
   /**
    * Makes an API request to Paystack to validate account details
    * @param accountNumber - The account number to validate
@@ -245,26 +299,17 @@ class Nuban {
    * @throws Will throw an error if the API request fails
    * @private
    */
-  private async paystackQuery(accountNumber: string, bankCode: string) {
+  private async paystackQuery(
+    accountNumber: string,
+    bankCode: string,
+    options: RequestOptions
+  ) {
     const url = `${
       VALIDATION_URL[this.paymentProvider]
     }?account_number=${accountNumber}&bank_code=${bankCode}`;
 
     try {
-      const response = await fetch(url, {
-        method: "GET",
-        headers: {
-          Authorization: `Bearer ${this.apiKey}`,
-          "Content-Type": "application/json",
-        },
-      });
-
-      if (!response.ok) {
-        throw new Error(`HTTP error! status: ${response.status}`);
-      }
-
-      const data = await response.json();
-
+      const data = await this.requestJson(url, options);
       return this.validateApiResponse(data, accountNumber);
     } catch (error) {
       throw new Error(
@@ -282,27 +327,18 @@ class Nuban {
    * @throws Will throw an error if the API request fails
    * @private
    */
-  private async flutterwaveQuery(accountNumber: string, bankCode: string) {
+  private async flutterwaveQuery(
+    accountNumber: string,
+    bankCode: string,
+    options: RequestOptions
+  ) {
     const url = VALIDATION_URL[this.paymentProvider];
 
     try {
-      const response = await fetch(url, {
-        method: "POST",
-        headers: {
-          Authorization: `Bearer ${this.apiKey}`,
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          account_number: accountNumber,
-          account_bank: bankCode,
-        }),
+      const data = await this.requestJson(url, options, {
+        account_number: accountNumber,
+        account_bank: bankCode,
       });
-
-      if (!response.ok) {
-        throw new Error(`HTTP error! status: ${response.status}`);
-      }
-
-      const data = await response.json();
       return this.validateApiResponse(data, accountNumber);
     } catch (error) {
       throw new Error(

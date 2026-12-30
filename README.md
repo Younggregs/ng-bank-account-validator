@@ -45,6 +45,32 @@ const nuban = new Nuban(
 );
 ```
 
+### Timeouts and cancellation
+
+Both account and BIN requests default to 10 seconds, including reading the
+response body. Set `timeoutMs` on the client or override it for one call.
+Use a positive integer up to 2,147,483,647 milliseconds. An invalid client
+default throws a `RangeError`. An invalid override, timeout or cancellation
+returns `status: false` with a descriptive message.
+
+```typescript
+const client = new Nuban(process.env.PAYSTACK_SECRET_KEY!, PaymentProvider.PAYSTACK, {
+  timeoutMs: 5000,
+});
+
+const controller = new AbortController();
+const pending = client.validateAccount("0123456789", "057", {
+  signal: controller.signal,
+  timeoutMs: 3000,
+});
+
+// Call this when the user cancels the lookup.
+controller.abort();
+const cancelled = await pending;
+
+const card = await client.resolveCardBin("123456", { timeoutMs: 2000 });
+```
+
 ### Validate Account Number
 
 ```typescript
@@ -141,13 +167,21 @@ const bank = Nuban.getBank("000013", BankProperty.CODE);
 #### Constructor
 
 ```typescript
-constructor(apiKey: string, paymentProvider: PaymentProvider)
+interface NubanOptions {
+  timeoutMs?: number;
+}
+
+interface RequestOptions extends NubanOptions {
+  signal?: AbortSignal;
+}
+
+constructor(apiKey: string, paymentProvider: PaymentProvider, options?: NubanOptions)
 ```
 
 #### Methods
 
-- `validateAccount(accountNumber: string, bankCode: string): Promise<AccountValidationResponse>`
-- `resolveCardBin(firstSixDigits: string): Promise<CardBinResponse>`
+- `validateAccount(accountNumber: string, bankCode: string, options?: RequestOptions): Promise<AccountValidationResponse>`
+- `resolveCardBin(firstSixDigits: string, options?: RequestOptions): Promise<CardBinResponse>`
 - `static getPossibleNubanBanks(accountNumber: string, banks?: Bank[]): Bank[]`
 - `static getBank(value: string, property: BankProperty): Bank | undefined`
 
