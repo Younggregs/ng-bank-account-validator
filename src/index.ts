@@ -193,7 +193,7 @@ class Nuban {
    * @param banks - Optional array of banks to check against (defaults to all Nigerian banks)
    * @returns Array of banks that could have issued the account number
    *
-   * Only banks with a NUBAN checksum prefix participate. A match
+   * Historical entries and banks without a checksum prefix are skipped. A match
    * indicates checksum compatibility and does not confirm ownership.
    * @example
    * Nuban.getPossibleNubanBanks("0000014579", Nuban.weightedBanks);
@@ -211,6 +211,7 @@ class Nuban {
     }
 
     return banks.filter((bank) =>
+      !bank.historicalReason &&
       typeof bank.nubanCode === "string" &&
       /^(?:000|9[0-9]{2})[0-9]{3}$/.test(bank.nubanCode) &&
       Nuban.isPossibleNubanBank(accountNumber, bank.nubanCode)

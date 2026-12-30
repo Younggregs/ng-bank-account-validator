@@ -3,6 +3,7 @@ export interface Bank {
   slug: string;
   name: string;
   code: string; // Directory identifier
+  historicalReason?: "merged" | "revoked";
   nubanCode?: string; // Six-digit CBN checksum prefix
   oldCode?: string; // Old 3 Digit Codes.
   weight?: number;
