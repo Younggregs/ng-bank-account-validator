@@ -34,6 +34,22 @@ export interface RequestOptions extends NubanOptions {
   signal?: AbortSignal;
 }
 
+function isOptions(value: unknown): boolean {
+  return value !== null && typeof value === "object" &&
+    Object.prototype.toString.call(value) === "[object Object]";
+}
+
+function isSignal(value: unknown): value is AbortSignal {
+  return value !== null && typeof value === "object" &&
+    "aborted" in value && typeof value.aborted === "boolean" &&
+    "addEventListener" in value && typeof value.addEventListener === "function" &&
+    "removeEventListener" in value && typeof value.removeEventListener === "function";
+}
+
+function isAccountNumber(value: unknown): value is string {
+  return typeof value === "string" && value.length === NUBAN_LENGTH && /^\d+$/.test(value);
+}
+
 function checkTimeout(timeoutMs: number): number {
   if (!Number.isInteger(timeoutMs) || timeoutMs < 1 || timeoutMs > 2_147_483_647) {
     throw new RangeError("timeoutMs must be an integer from 1 to 2147483647");
@@ -58,7 +74,7 @@ class Nuban {
    * Creates an instance of NUBAN validator
    * @param apiKey - The API key for the payment provider (Paystack or Flutterwave)
    * @param paymentProvider - The payment provider to use (PAYSTACK or FLUTTERWAVE)
-   * @throws Will throw an error if apiKey is empty or payment provider is invalid
+   * @throws Will throw an error if credentials are missing or client options are invalid
    *
    * @example
    * ```typescript
@@ -72,12 +88,17 @@ class Nuban {
   constructor(
     apiKey: string,
     paymentProvider: PaymentProvider,
-    { timeoutMs = 10_000 }: NubanOptions = {}
+    options: NubanOptions = {}
   ) {
-    if (!apiKey || !paymentProvider) {
+    if (typeof apiKey !== "string" || !/^[!-~]+$/.test(apiKey)) {
+      throw new TypeError("API key must contain only visible ASCII characters");
+    }
+    if (!paymentProvider) {
       throw new Error("API Key and Payment Provider are required");
     }
 
+    if (!isOptions(options)) throw new TypeError("Expected a client options object");
+    const { timeoutMs = 10_000 } = options;
     this.timeoutMs = checkTimeout(timeoutMs);
     this.apiKey = apiKey;
     this.paymentProvider = paymentProvider;
@@ -108,7 +129,7 @@ class Nuban {
     options: RequestOptions = {}
   ): Promise<AccountValidationResponse> {
     try {
-      if (!this.validateNuban(accountNumber)) {
+      if (!isAccountNumber(accountNumber)) {
         return failure(
           ValidationErrorCode.INVALID_ACCOUNT_NUMBER,
           "Invalid account number, digits should be exactly 10"
@@ -206,15 +227,16 @@ class Nuban {
     accountNumber: string,
     banks: Bank[] = Nuban.banks
   ): Bank[] {
-    if (
-      typeof accountNumber !== "string" ||
-      accountNumber.length !== NUBAN_LENGTH ||
-      !/^\d+$/.test(accountNumber)
-    ) {
+    if (!isAccountNumber(accountNumber) || !Array.isArray(banks)) {
       return [];
     }
 
     return banks.filter((bank) =>
+      bank !== null && typeof bank === "object" &&
+      Number.isSafeInteger(bank.id) &&
+      typeof bank.name === "string" && bank.name.trim() !== "" &&
+      typeof bank.slug === "string" && bank.slug.trim() !== "" &&
+      typeof bank.code === "string" && bank.code.trim() !== "" &&
       !bank.historicalReason &&
       typeof bank.nubanCode === "string" &&
       /^(?:000|9[0-9]{2})[0-9]{3}$/.test(bank.nubanCode) &&
@@ -240,22 +262,31 @@ class Nuban {
    * ```
    */
   static getBank(value: string, property: BankProperty): Bank | undefined {
-    const bankSearchMap: Record<BankProperty, (bank: Bank) => boolean> = {
-      [BankProperty.SLUG]: (bank) => bank.slug === value,
-      [BankProperty.CODE]: (bank) => bank.code === value,
-      [BankProperty.OLD_CODE]: (bank) => bank.oldCode === value, // Only applies to weightedBanks
-    };
-
-    return property === BankProperty.OLD_CODE
-      ? this.weightedBanks.find(bankSearchMap[property])
-      : this.banks.find(bankSearchMap[property]);
+    if (typeof value !== "string" || !value.trim()) return undefined;
+    switch (property) {
+      case BankProperty.SLUG:
+        return this.banks.find(bank => bank.slug === value);
+      case BankProperty.CODE:
+        return this.banks.find(bank => bank.code === value);
+      case BankProperty.OLD_CODE:
+        return this.weightedBanks.find(bank => bank.oldCode === value);
+      default:
+        return undefined;
+    }
   }
 
   private async requestJson(
     url: string,
-    { timeoutMs = this.timeoutMs, signal }: RequestOptions,
+    options: RequestOptions,
     body?: Record<string, string>
   ): Promise<unknown> {
+    if (!isOptions(options)) {
+      throw new RequestError(ValidationErrorCode.INVALID_REQUEST_OPTIONS, "Expected a request options object");
+    }
+    const { timeoutMs = this.timeoutMs, signal } = options;
+    if (signal !== undefined && !isSignal(signal)) {
+      throw new RequestError(ValidationErrorCode.INVALID_REQUEST_OPTIONS, "Expected an AbortSignal");
+    }
     try {
       checkTimeout(timeoutMs);
     } catch (error) {
@@ -347,17 +378,6 @@ class Nuban {
       account_bank: bankCode,
     });
     return this.validateApiResponse(data, accountNumber);
-  }
-
-  /**
-   * Validates NUBAN format
-   * @param accountNumber - The account number to validate
-   * @returns boolean
-   */
-  private validateNuban(accountNumber: string): boolean {
-    return Boolean(
-      typeof accountNumber === "string" && accountNumber.length === NUBAN_LENGTH && /^\d+$/.test(accountNumber)
-    );
   }
 
   /**
