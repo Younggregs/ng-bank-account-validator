@@ -14,10 +14,8 @@ import {
   ValidationErrorCode,
 } from "./errors";
 export { ValidationErrorCode } from "./errors";
-import {
-  CARD_BIN_URL,
-  VALIDATION_URL,
-} from "./constants";
+import { providers } from "./providers";
+import { parseAccount } from "./providers/account";
 import { parseCardBin } from "./card-bin";
 import { NIGERIAN_BANKS } from "./constants/banks";
 import { WEIGHTED_NIGERIAN_BANKS } from "./constants/weighted-bank";
@@ -175,12 +173,10 @@ class Nuban {
         );
       }
 
-      const queryMethod = {
-        [PaymentProvider.PAYSTACK]: this.paystackQuery,
-        [PaymentProvider.FLUTTERWAVE]: this.flutterwaveQuery,
-      }[this.paymentProvider];
-
-      return await queryMethod.call(this, accountNumber, code, options);
+      const provider = providers[this.paymentProvider];
+      const { url, body } = provider.accountRequest(accountNumber, code);
+      const response = await this.requestJson(url, options, body);
+      return parseAccount(response, accountNumber, provider);
     } catch (error) {
       return requestFailure(error, "Account validation failed");
     }
@@ -228,7 +224,7 @@ class Nuban {
         return failure(ValidationErrorCode.UNSUPPORTED_PROVIDER, "Unsupported payment provider");
       }
 
-      const url = `${CARD_BIN_URL[this.paymentProvider]}${firstSixDigits}`;
+      const url = providers[this.paymentProvider].binUrl(firstSixDigits);
 
       const data = await this.requestJson(url, options);
       return parseCardBin(data, this.paymentProvider, firstSixDigits);
@@ -426,97 +422,6 @@ class Nuban {
       clearTimeout(timer);
       signal?.removeEventListener("abort", cancel);
     }
-  }
-
-  /**
-   * Makes an API request to Paystack to validate account details
-   * @param accountNumber - The account number to validate
-   * @param bankCode - The provider code to validate against
-   * @returns Promise<AccountValidationResponse>
-   * @throws Will throw an error if the API request fails
-   * @private
-   */
-  private async paystackQuery(
-    accountNumber: string,
-    bankCode: string,
-    options: RequestOptions
-  ) {
-    const url = `${
-      VALIDATION_URL[this.paymentProvider]
-    }?account_number=${accountNumber}&bank_code=${bankCode}`;
-
-    const data = await this.requestJson(url, options);
-    return this.validateApiResponse(data, accountNumber);
-  }
-
-  /**
-   * Makes an API request to Flutterwave to validate account details
-   * @param accountNumber - The account number to validate
-   * @param bankCode - The provider code to validate against
-   * @throws Will throw an error if the API request fails
-   * @private
-   */
-  private async flutterwaveQuery(
-    accountNumber: string,
-    bankCode: string,
-    options: RequestOptions
-  ) {
-    const url = VALIDATION_URL[this.paymentProvider];
-
-    const data = await this.requestJson(url, options, {
-      account_number: accountNumber,
-      account_bank: bankCode,
-    });
-    return this.validateApiResponse(data, accountNumber);
-  }
-
-  /**
-   * Validates and type checks the API response
-   * @param response - Raw API response
-   * @returns AccountValidationResponse
-   * @throws Will throw an error if the response format is invalid
-   * @private
-   */
-  private validateApiResponse(
-    response: unknown,
-    accountNumber: string
-  ): AccountValidationResponse {
-    const paystack = this.paymentProvider === PaymentProvider.PAYSTACK;
-    const provider = paystack ? "Paystack" : "Flutterwave";
-    const invalid = new RequestError(ValidationErrorCode.INVALID_RESPONSE, `Invalid ${provider} response format`);
-
-    if (
-      !response || typeof response !== "object" ||
-      !("message" in response) || typeof response.message !== "string" ||
-      !response.message.trim() || !("status" in response)
-    ) {
-      throw invalid;
-    }
-
-    const { status, message } = response;
-    if (status === (paystack ? false : "error")) {
-      return failure(ValidationErrorCode.PROVIDER_ERROR, message);
-    }
-    if (status !== (paystack ? true : "success") || !("data" in response)) {
-      throw invalid;
-    }
-
-    const { data } = response;
-    if (
-      !data || typeof data !== "object" ||
-      !("account_number" in data) || data.account_number !== accountNumber ||
-      !("account_name" in data) || typeof data.account_name !== "string" ||
-      !data.account_name.trim() ||
-      ("bank_code" in data && typeof data.bank_code !== "string")
-    ) {
-      throw invalid;
-    }
-
-    return {
-      status: true,
-      message,
-      data: { ...data, account_number: accountNumber, account_name: data.account_name },
-    };
   }
 }
 
