@@ -14,6 +14,11 @@ export interface Bank {
   weight?: number;
 }
 
+/** A bank viewed through a directory lookup. */
+export type ReadonlyBank = Readonly<Omit<Bank, "providerCodes">> & {
+  readonly providerCodes?: Readonly<NonNullable<Bank["providerCodes"]>>;
+};
+
 export enum BankProperty {
   SLUG = "SLUG",
   CODE = "CODE",

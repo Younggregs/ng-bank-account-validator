@@ -12,6 +12,7 @@ import {
   PaymentProvider,
   type AccountValidationResponse,
   type Bank,
+  type ReadonlyBank,
   type BankProperty,
   type CardBinResponse,
 } from "./types";
@@ -25,8 +26,16 @@ import {
 export class Nuban {
   private readonly http: HttpClient;
   private readonly paymentProvider: PaymentProvider;
-  static banks: Bank[] = NIGERIAN_BANKS;
-  static weightedBanks: Bank[] = WEIGHTED_NIGERIAN_BANKS;
+  static readonly banks = NIGERIAN_BANKS;
+  static readonly weightedBanks = WEIGHTED_NIGERIAN_BANKS;
+
+  // TypeScript readonly alone cannot prevent reassignment by JavaScript callers.
+  static {
+    Object.defineProperties(this, {
+      banks: { writable: false, configurable: false },
+      weightedBanks: { writable: false, configurable: false },
+    });
+  }
 
   /**
    * Creates an instance of NUBAN validator
@@ -200,8 +209,8 @@ export class Nuban {
    */
   static getPossibleNubanBanks(
     accountNumber: string,
-    banks: Bank[] = Nuban.banks
-  ): Bank[] {
+    banks: readonly Bank[] = Nuban.banks
+  ): ReadonlyBank[] {
     return directory.getPossibleNubanBanks(accountNumber, banks);
   }
 
@@ -213,7 +222,7 @@ export class Nuban {
   static rankBanks(
     banks: readonly Bank[] = Nuban.banks,
     weightsBySlug: Readonly<Record<string, number>> = {}
-  ): Bank[] {
+  ): ReadonlyBank[] {
     return directory.rankBanks(banks, Nuban.weightedBanks, weightsBySlug);
   }
 
@@ -229,17 +238,17 @@ export class Nuban {
   static getProviderBanks(
     provider: PaymentProvider,
     banks: readonly Bank[] = Nuban.banks
-  ): Bank[] {
+  ): ReadonlyBank[] {
     return directory.getProviderBanks(provider, banks);
   }
 
   /** Search names, aliases, slugs and exact codes. Use an empty query to filter only. */
-  static searchBanks(query = "", options: BankSearchOptions = {}): Bank[] {
+  static searchBanks(query = "", options: BankSearchOptions = {}): ReadonlyBank[] {
     return searchBanks(query, options, Nuban.banks);
   }
 
   /** Find a bank by slug, directory code or legacy code. */
-  static getBank(value: string, property: BankProperty): Bank | undefined {
+  static getBank(value: string, property: BankProperty): ReadonlyBank | undefined {
     return directory.getBank(value, property, this.banks, this.weightedBanks);
   }
 }
