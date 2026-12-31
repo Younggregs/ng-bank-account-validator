@@ -319,19 +319,32 @@ export enum BankProperty {
 }
 ```
 
-### `AccountValidationResponse`
+### Response types
+
+Both methods use `status` to distinguish successful and failed results.
+TypeScript narrows the result after a status check.
 
 ```typescript
-interface AccountValidationResponse {
-  status: boolean;
-  errorCode?: ValidationErrorCode;
-  message: string;
-  data?: {
-    account_number: string;
-    account_name: string;
-    bank_code?: string;
-  };
+const result = await nuban.validateAccount("0123456789", "057");
+if (result.status) {
+  console.log(result.data.account_name);
+} else {
+  console.warn(result.errorCode, result.message);
 }
+```
+
+The exported response types share this internal helper.
+
+```typescript
+type LookupResponse<T> =
+  | { status: true; message: string; data: T; errorCode?: never }
+  | { status: false; message: string; errorCode: ValidationErrorCode; data?: never };
+
+type AccountValidationResponse = LookupResponse<{
+  account_number: string;
+  account_name: string;
+  bank_code?: string;
+}>;
 ```
 
 ### `CardType`
@@ -358,21 +371,22 @@ enum CardBrand {
 ### `CardBinResponse`
 
 ```typescript
-interface CardBinResponse {
-  status: boolean;
-  errorCode?: ValidationErrorCode;
-  message: string;
-  data?: {
-    bin: string;
-    country_code: string;
-    country_name: string;
-    card_type: CardType;
-    brand: CardBrand;
-    bank: string;
-    linked_bank_id?: number;
-  };
-}
+type CardBinResponse = LookupResponse<{
+  bin: string;
+  country_code: string;
+  country_name: string;
+  card_type: CardType;
+  brand: CardBrand;
+  bank: string;
+  linked_bank_id?: number;
+}>;
 ```
+
+**TypeScript migration:** The response interfaces are now union types.
+Replace interface inheritance with an intersection such as
+`type Tracked = AccountValidationResponse & { requestId: string }`.
+Mocks must supply data on success and an error code on failure.
+Runtime response fields are unchanged.
 
 ## Error Handling
 

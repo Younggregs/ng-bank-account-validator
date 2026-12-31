@@ -24,16 +24,15 @@ export enum PaymentProvider {
   FLUTTERWAVE = "FLUTTERWAVE",
 }
 
-export interface AccountValidationResponse {
-  status: boolean;
-  errorCode?: ValidationErrorCode;
-  message: string;
-  data?: {
-    account_number: string;
-    account_name: string;
-    bank_code?: string;
-  };
-}
+type LookupResponse<T> =
+  | { status: true; message: string; data: T; errorCode?: never }
+  | { status: false; message: string; errorCode: ValidationErrorCode; data?: never };
+
+export type AccountValidationResponse = LookupResponse<{
+  account_number: string;
+  account_name: string;
+  bank_code?: string;
+}>;
 
 export enum CardType {
   DEBIT = "DEBIT",
@@ -48,20 +47,15 @@ export enum CardBrand {
   UNKNOWN = "UNKNOWN",
 }
 
-export interface CardBinResponse {
-  status: boolean;
-  errorCode?: ValidationErrorCode;
-  message: string;
-  data?: {
-    bin: string;
-    country_code: string;
-    country_name: string;
-    card_type: CardType;
-    brand: CardBrand;
-    bank: string;
-    linked_bank_id?: number;
-  };
-}
+export type CardBinResponse = LookupResponse<{
+  bin: string;
+  country_code: string;
+  country_name: string;
+  card_type: CardType;
+  brand: CardBrand;
+  bank: string;
+  linked_bank_id?: number;
+}>;
 
 export type FlutterwaveCardResponse = {
   status: "success";
