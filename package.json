@@ -47,7 +47,10 @@
     "check:tests": "tsc -p tsconfig.tests.json",
     "test": "jest",
     "test:coverage": "jest --coverage",
-    "test:watch": "jest --watch"
+    "test:watch": "jest --watch",
+    "changeset": "changeset",
+    "release:status": "changeset status --verbose --allow-no-changes",
+    "release:prepare": "changeset version && npm install --package-lock-only --ignore-scripts --no-audit --no-fund && prettier --write CHANGELOG.md package.json"
   },
   "repository": {
     "type": "git",
@@ -73,6 +76,7 @@
   },
   "homepage": "https://github.com/Younggregs/ng-bank-account-validator#readme",
   "devDependencies": {
+    "@changesets/cli": "^3.2.0",
     "@eslint/js": "^10.0.1",
     "@types/jest": "^30.0.0",
     "@types/node": "^22.20.8",
