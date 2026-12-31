@@ -37,5 +37,8 @@ jobs:
       - name: Check CommonJS and ESM entry points
         run: npm run check:modules
 
+      - name: Type-check tests
+        run: npm run check:tests
+
       - name: Run tests
         run: npm run test:coverage -- --ci
