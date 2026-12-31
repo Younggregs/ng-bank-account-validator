@@ -36,19 +36,20 @@ it("posts a six-digit Flutterwave bank code and preserves leading zeros", async 
 
 it.each(["", "05 7", "057&", "057/"])(
   "rejects malformed Flutterwave bank code %j locally",
-  async code => {
+  async (code) => {
     const request = jest.spyOn(global, "fetch").mockRejectedValue(new Error());
     const client = new Nuban("test", PaymentProvider.FLUTTERWAVE);
-    expect((await client.validateAccount(account, code)).errorCode)
-      .toBe(ValidationErrorCode.INVALID_BANK_CODE);
+    expect((await client.validateAccount(account, code)).errorCode).toBe(
+      ValidationErrorCode.INVALID_BANK_CODE
+    );
     expect(request).not.toHaveBeenCalled();
   }
 );
 
 it("sends Paystack account identifiers as GET parameters", async () => {
-  const request = jest.spyOn(global, "fetch").mockResolvedValueOnce(
-    Response.json({ status: false, message: "Unavailable" })
-  );
+  const request = jest
+    .spyOn(global, "fetch")
+    .mockResolvedValueOnce(Response.json({ status: false, message: "Unavailable" }));
   await new Nuban("test", PaymentProvider.PAYSTACK).validateAccount(account, "057");
   expect(request).toHaveBeenCalledWith(
     "https://api.paystack.co/bank/resolve?account_number=0123456789&bank_code=057",
@@ -67,23 +68,31 @@ it.each([
 });
 
 it("exports the card classifications returned by the public API", async () => {
-  jest.spyOn(global, "fetch").mockResolvedValueOnce(Response.json({
-    status: true, message: "OK",
-    data: {
-      bin: "012345", brand: "Visa", card_type: "credit", bank: "Example",
-      country_code: "NG", country_name: "Nigeria",
-    },
-  }));
+  jest.spyOn(global, "fetch").mockResolvedValueOnce(
+    Response.json({
+      status: true,
+      message: "OK",
+      data: {
+        bin: "012345",
+        brand: "Visa",
+        card_type: "credit",
+        bank: "Example",
+        country_code: "NG",
+        country_name: "Nigeria",
+      },
+    })
+  );
   const result = await new Nuban("test", PaymentProvider.PAYSTACK).resolveCardBin("012345");
   expect(result.data).toMatchObject({ brand: CardBrand.VISA, card_type: CardType.CREDIT });
   expect(result).not.toHaveProperty("errorCode");
 });
 
 it("rejects a missing provider at construction", () => {
-  expect(() => new Nuban("test", undefined as unknown as PaymentProvider))
-    .toThrow("Payment Provider");
+  expect(() => new Nuban("test", undefined as unknown as PaymentProvider)).toThrow(
+    "Payment Provider"
+  );
 });
 
-it.each(["", "  ", null, 16])("ignores invalid directory value %j", value => {
+it.each(["", "  ", null, 16])("ignores invalid directory value %j", (value) => {
   expect(Nuban.getBank(value as string, BankProperty.CODE)).toBeUndefined();
 });

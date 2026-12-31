@@ -2,7 +2,7 @@ import { Bank, BankSearchOptions, Nuban, PaymentProvider } from "../src";
 
 const { PAYSTACK, FLUTTERWAVE } = PaymentProvider;
 const slugs = (query: string, options?: BankSearchOptions) =>
-  Nuban.searchBanks(query, options).map(bank => bank.slug);
+  Nuban.searchBanks(query, options).map((bank) => bank.slug);
 
 it.each([
   ["  GT-Bank ", "guarantee_trust_bank"],
@@ -28,33 +28,46 @@ it("searches exact provider codes and preserves leading zeros", () => {
 
 it("combines a supplied list, provider and prefix filters without changing order", () => {
   const banks = Object.freeze(Nuban.getPossibleNubanBanks("0000014579").reverse());
-  expect(Nuban.searchBanks("  ", { banks, provider: PAYSTACK, hasNubanCode: true }))
-    .toEqual(banks);
+  expect(Nuban.searchBanks("  ", { banks, provider: PAYSTACK, hasNubanCode: true })).toEqual(banks);
   expect(Nuban.searchBanks("", { banks, hasNubanCode: false })).toEqual([]);
-  expect(Nuban.searchBanks("", { provider: FLUTTERWAVE }))
-    .toEqual(Nuban.getProviderBanks(FLUTTERWAVE));
+  expect(Nuban.searchBanks("", { provider: FLUTTERWAVE })).toEqual(
+    Nuban.getProviderBanks(FLUTTERWAVE)
+  );
 });
 
 it("excludes historical records unless requested", () => {
   expect(slugs("heritage")).not.toContain("heritage_bank");
   expect(slugs("heritage", { includeHistorical: true })).toContain("heritage_bank");
-  expect(Nuban.searchBanks()).toEqual(Nuban.banks.filter(bank => !bank.historicalReason));
+  expect(Nuban.searchBanks()).toEqual(Nuban.banks.filter((bank) => !bank.historicalReason));
 });
 
 it("supports custom aliases, legacy codes and stable partial matches", () => {
   const first = { id: 1, name: "Example One", slug: "one", code: "000001", oldCode: "901" };
-  const second = { ...first, id: 2, slug: "two", name: "Example Two", oldCode: "902",
-    aliases: ["Example", "Example Bank"] };
+  const second = {
+    ...first,
+    id: 2,
+    slug: "two",
+    name: "Example Two",
+    oldCode: "902",
+    aliases: ["Example", "Example Bank"],
+  };
   const banks = [null, first, second] as Bank[];
   expect(Nuban.searchBanks("example", { banks })).toEqual([second, first]);
   expect(Nuban.searchBanks("exam", { banks })).toEqual([first, second]);
   expect(Nuban.searchBanks("901", { banks })).toEqual([first]);
 });
 
-it.each([null, [], { limit: 0 }, { limit: 1.5 }, { provider: "other" }, { banks: null },
-  { hasNubanCode: "no" }, { includeHistorical: "false" }])(
-  "returns no results for invalid options %#",
-  options => expect(Nuban.searchBanks("", options as BankSearchOptions)).toEqual([])
+it.each([
+  null,
+  [],
+  { limit: 0 },
+  { limit: 1.5 },
+  { provider: "other" },
+  { banks: null },
+  { hasNubanCode: "no" },
+  { includeHistorical: "false" },
+])("returns no results for invalid options %#", (options) =>
+  expect(Nuban.searchBanks("", options as BankSearchOptions)).toEqual([])
 );
 
 it("does not treat punctuation or malformed queries as a request for all banks", () => {

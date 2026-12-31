@@ -24,7 +24,10 @@ export function failure(errorCode: ValidationErrorCode, message: string) {
 }
 
 export class RequestError extends Error {
-  constructor(readonly code: ValidationErrorCode, message: string) {
+  constructor(
+    readonly code: ValidationErrorCode,
+    message: string
+  ) {
     super(message);
   }
 }
@@ -44,8 +47,7 @@ export function httpError(status: number) {
     429: ValidationErrorCode.RATE_LIMITED,
     504: ValidationErrorCode.REQUEST_TIMEOUT,
   };
-  const fallback = status >= 500
-    ? ValidationErrorCode.PROVIDER_UNAVAILABLE
-    : ValidationErrorCode.PROVIDER_ERROR;
+  const fallback =
+    status >= 500 ? ValidationErrorCode.PROVIDER_UNAVAILABLE : ValidationErrorCode.PROVIDER_ERROR;
   return new RequestError(codes[status] ?? fallback, `HTTP error! status: ${status}`);
 }

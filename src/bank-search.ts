@@ -18,7 +18,7 @@ function normalize(text: string): string {
 function matchesCode(bank: Bank, query: string, providerCode?: string): boolean {
   if (providerCode !== undefined) return providerCode.toLowerCase() === query;
   const codes = [bank.code, bank.oldCode, ...Object.values(bank.providerCodes ?? {})];
-  return codes.some(code => isProviderCode(code) && code.toLowerCase() === query);
+  return codes.some((code) => isProviderCode(code) && code.toLowerCase() === query);
 }
 
 export function searchBanks(
@@ -26,7 +26,12 @@ export function searchBanks(
   options: BankSearchOptions,
   directory: readonly Bank[]
 ): Bank[] {
-  if (typeof query !== "string" || !options || typeof options !== "object" || Array.isArray(options)) {
+  if (
+    typeof query !== "string" ||
+    !options ||
+    typeof options !== "object" ||
+    Array.isArray(options)
+  ) {
     return [];
   }
 
@@ -37,7 +42,8 @@ export function searchBanks(
     (hasNubanCode !== undefined && typeof hasNubanCode !== "boolean") ||
     (limit !== undefined && (!Number.isSafeInteger(limit) || limit <= 0)) ||
     (provider !== undefined && !Object.values(PaymentProvider).includes(provider))
-  ) return [];
+  )
+    return [];
 
   const raw = query.trim().toLowerCase();
   const term = normalize(raw);
@@ -61,10 +67,10 @@ export function searchBanks(
     }
     const aliases = Array.isArray(bank.aliases) ? bank.aliases : [];
     const names = [bank.name, bank.slug, ...aliases]
-      .filter(name => typeof name === "string")
+      .filter((name) => typeof name === "string")
       .map(normalize);
     if (names.includes(term)) exact.push(bank);
-    else if (names.some(name => name.includes(term))) partial.push(bank);
+    else if (names.some((name) => name.includes(term))) partial.push(bank);
   }
   return exact.concat(partial).slice(0, limit);
 }

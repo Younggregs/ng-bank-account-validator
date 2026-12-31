@@ -7,12 +7,18 @@ export function parseAccount(
   accountNumber: string,
   provider: ProviderAdapter
 ): AccountValidationResponse {
-  const invalid = new RequestError(ValidationErrorCode.INVALID_RESPONSE, `Invalid ${provider.name} response format`);
+  const invalid = new RequestError(
+    ValidationErrorCode.INVALID_RESPONSE,
+    `Invalid ${provider.name} response format`
+  );
 
   if (
-    !response || typeof response !== "object" ||
-    !("message" in response) || typeof response.message !== "string" ||
-    !response.message.trim() || !("status" in response)
+    !response ||
+    typeof response !== "object" ||
+    !("message" in response) ||
+    typeof response.message !== "string" ||
+    !response.message.trim() ||
+    !("status" in response)
   ) {
     throw invalid;
   }
@@ -27,9 +33,12 @@ export function parseAccount(
 
   const { data } = response;
   if (
-    !data || typeof data !== "object" ||
-    !("account_number" in data) || data.account_number !== accountNumber ||
-    !("account_name" in data) || typeof data.account_name !== "string" ||
+    !data ||
+    typeof data !== "object" ||
+    !("account_number" in data) ||
+    data.account_number !== accountNumber ||
+    !("account_name" in data) ||
+    typeof data.account_name !== "string" ||
     !data.account_name.trim() ||
     ("bank_code" in data && typeof data.bank_code !== "string")
   ) {

@@ -12,7 +12,7 @@ export const paystack: ProviderAdapter = {
     return { url: `${VALIDATION_URL.PAYSTACK}?${query}` };
   },
 
-  binUrl: bin => CARD_BIN_URL.PAYSTACK + bin,
+  binUrl: (bin) => CARD_BIN_URL.PAYSTACK + bin,
 
   cardFields(data, cardType) {
     const network = clean(data.brand);

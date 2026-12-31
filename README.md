@@ -58,10 +58,7 @@ import { Nuban, PaymentProvider } from "ng-bank-account-validator";
 const nuban = new Nuban("sk_test_your_paystack_key", PaymentProvider.PAYSTACK);
 
 // Or initialize with Flutterwave
-const nuban = new Nuban(
-  "FLWSECK_TEST_your_flutterwave_key",
-  PaymentProvider.FLUTTERWAVE
-);
+const nuban = new Nuban("FLWSECK_TEST_your_flutterwave_key", PaymentProvider.FLUTTERWAVE);
 ```
 
 ### Runtime input validation
@@ -204,7 +201,7 @@ for coverage and sources. A checksum match cannot confirm account existence
 or ownership.
 
 For custom banks, add `nubanCode` alongside the directory identifier `code`.
-Under the [CBN standard](https://www.cbn.gov.ng/out/2020/psmd/revised%20standards%20on%20nigeria%20uniform%20bank%20account%20number%20(nuban)%20for%20banks%20and%20other%20financial%20institutions%20.pdf),
+Under the [CBN standard](<https://www.cbn.gov.ng/out/2020/psmd/revised%20standards%20on%20nigeria%20uniform%20bank%20account%20number%20(nuban)%20for%20banks%20and%20other%20financial%20institutions%20.pdf>),
 prefix a three-digit DMB institution code with `000` (011 becomes 000011)
 or a five-digit OFI institution code with `9` (50547 becomes 950547).
 
@@ -213,16 +210,10 @@ or a five-digit OFI institution code with `9` (50547 becomes 950547).
 const possibleBanks = Nuban.getPossibleNubanBanks("0123456789");
 
 // Limit candidates to the bundled shortlist
-const popularBanks = Nuban.getPossibleNubanBanks(
-  "0123456789",
-  Nuban.weightedBanks
-);
+const popularBanks = Nuban.getPossibleNubanBanks("0123456789", Nuban.weightedBanks);
 
 // Create and use your own custom banks.
-const customMatches = Nuban.getPossibleNubanBanks(
-  "0123456789",
-  CustomArrayOfBanks
-);
+const customMatches = Nuban.getPossibleNubanBanks("0123456789", CustomArrayOfBanks);
 ```
 
 ### Rank banks
@@ -478,21 +469,21 @@ if (!result.status && result.errorCode === ValidationErrorCode.RATE_LIMITED) {
 }
 ```
 
-| Code | Meaning |
-| --- | --- |
-| `INVALID_ACCOUNT_NUMBER`, `INVALID_BANK_CODE`, `INVALID_CARD_BIN` | Input failed local validation |
-| `BANK_CODE_UNAVAILABLE` | Missing or malformed mapping. Pass the current provider code explicitly. |
-| `BANK_NOT_SUPPORTED` | Bank explicitly marked unsupported for this provider |
-| `INVALID_REQUEST_OPTIONS`, `INVALID_TIMEOUT`, `UNSUPPORTED_PROVIDER` | Invalid request settings |
-| `REQUEST_CANCELLED` | Caller aborted the request |
-| `REQUEST_TIMEOUT` | Local deadline elapsed or HTTP 408 or 504 |
-| `NETWORK_ERROR` | Connection or body transfer failed |
-| `AUTHENTICATION_FAILED`, `PERMISSION_DENIED` | HTTP 401 or 403 respectively |
-| `RATE_LIMITED` | HTTP 429 |
-| `PROVIDER_UNAVAILABLE` | Other HTTP 5xx errors |
-| `PROVIDER_ERROR` | Provider reported failure or returned another unsuccessful HTTP status |
-| `INVALID_RESPONSE` | Invalid JSON, missing fields or mismatched identifiers |
-| `UNKNOWN_ERROR` | Unexpected internal failure |
+| Code                                                                 | Meaning                                                                  |
+| -------------------------------------------------------------------- | ------------------------------------------------------------------------ |
+| `INVALID_ACCOUNT_NUMBER`, `INVALID_BANK_CODE`, `INVALID_CARD_BIN`    | Input failed local validation                                            |
+| `BANK_CODE_UNAVAILABLE`                                              | Missing or malformed mapping. Pass the current provider code explicitly. |
+| `BANK_NOT_SUPPORTED`                                                 | Bank explicitly marked unsupported for this provider                     |
+| `INVALID_REQUEST_OPTIONS`, `INVALID_TIMEOUT`, `UNSUPPORTED_PROVIDER` | Invalid request settings                                                 |
+| `REQUEST_CANCELLED`                                                  | Caller aborted the request                                               |
+| `REQUEST_TIMEOUT`                                                    | Local deadline elapsed or HTTP 408 or 504                                |
+| `NETWORK_ERROR`                                                      | Connection or body transfer failed                                       |
+| `AUTHENTICATION_FAILED`, `PERMISSION_DENIED`                         | HTTP 401 or 403 respectively                                             |
+| `RATE_LIMITED`                                                       | HTTP 429                                                                 |
+| `PROVIDER_UNAVAILABLE`                                               | Other HTTP 5xx errors                                                    |
+| `PROVIDER_ERROR`                                                     | Provider reported failure or returned another unsuccessful HTTP status   |
+| `INVALID_RESPONSE`                                                   | Invalid JSON, missing fields or mismatched identifiers                   |
+| `UNKNOWN_ERROR`                                                      | Unexpected internal failure                                              |
 
 A provider rejection alone cannot establish that an account does not exist.
 

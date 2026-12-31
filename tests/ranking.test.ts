@@ -6,8 +6,10 @@ function bank(slug: string, weight?: number): Bank {
 
 it("prioritizes the shortlist without losing directory entries", () => {
   const ranked = Nuban.rankBanks();
-  const shortlist = new Set(Nuban.weightedBanks.map(entry => entry.slug));
-  const priority = Nuban.banks.filter(entry => shortlist.has(entry.slug) && !entry.historicalReason);
+  const shortlist = new Set(Nuban.weightedBanks.map((entry) => entry.slug));
+  const priority = Nuban.banks.filter(
+    (entry) => shortlist.has(entry.slug) && !entry.historicalReason
+  );
   expect(ranked.slice(0, priority.length)).toEqual(priority);
   expect(ranked).toHaveLength(Nuban.banks.length);
   expect(new Set(ranked)).toEqual(new Set(Nuban.banks));
@@ -16,10 +18,13 @@ it("prioritizes the shortlist without losing directory entries", () => {
 it("ranks only checksum matches and preserves the original lookup order", () => {
   const matches = Nuban.getPossibleNubanBanks("0000014579");
   const ranked = Nuban.rankBanks(matches, {
-    united_bank_for_africa: 42, first_bank_of_nigeria: 17, access_bank: 0, zenith_bank: 100,
+    united_bank_for_africa: 42,
+    first_bank_of_nigeria: 17,
+    access_bank: 0,
+    zenith_bank: 100,
   });
-  expect(ranked.map(entry => entry.code)).toEqual(["000004", "000016", "000014"]);
-  expect(matches.map(entry => entry.code)).toEqual(["000014", "000016", "000004"]);
+  expect(ranked.map((entry) => entry.code)).toEqual(["000004", "000016", "000014"]);
+  expect(matches.map((entry) => entry.code)).toEqual(["000014", "000016", "000004"]);
 });
 
 it("supports explicit zero, fractional weights and stable ties on frozen inputs", () => {

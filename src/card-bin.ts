@@ -22,11 +22,7 @@ export function parseCardBin(
     return failure(ValidationErrorCode.PROVIDER_ERROR, message);
   }
   const data = response.data;
-  if (
-    response.status !== adapter.success ||
-    !isRecord(data) ||
-    data.bin !== bin
-  ) {
+  if (response.status !== adapter.success || !isRecord(data) || data.bin !== bin) {
     return invalid;
   }
 

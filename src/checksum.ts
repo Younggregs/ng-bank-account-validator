@@ -29,7 +29,11 @@ function checkDigit(serialSum: number, nubanCode: string): number {
  * @throws TypeError if either input is malformed.
  */
 export function generateCheckDigit(serial: string, nubanCode: string): number {
-  if (typeof serial !== "string" || serial.length !== NUBAN_SERIAL_CODE_LENGTH || !/^\d+$/.test(serial)) {
+  if (
+    typeof serial !== "string" ||
+    serial.length !== NUBAN_SERIAL_CODE_LENGTH ||
+    !/^\d+$/.test(serial)
+  ) {
     throw new TypeError("Expected a nine-digit NUBAN serial string");
   }
   if (!isNubanCode(nubanCode)) {

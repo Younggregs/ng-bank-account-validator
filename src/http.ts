@@ -10,15 +10,24 @@ export interface RequestOptions extends NubanOptions {
 }
 
 function isOptions(value: unknown): boolean {
-  return value !== null && typeof value === "object" &&
-    Object.prototype.toString.call(value) === "[object Object]";
+  return (
+    value !== null &&
+    typeof value === "object" &&
+    Object.prototype.toString.call(value) === "[object Object]"
+  );
 }
 
 function isSignal(value: unknown): value is AbortSignal {
-  return value !== null && typeof value === "object" &&
-    "aborted" in value && typeof value.aborted === "boolean" &&
-    "addEventListener" in value && typeof value.addEventListener === "function" &&
-    "removeEventListener" in value && typeof value.removeEventListener === "function";
+  return (
+    value !== null &&
+    typeof value === "object" &&
+    "aborted" in value &&
+    typeof value.aborted === "boolean" &&
+    "addEventListener" in value &&
+    typeof value.addEventListener === "function" &&
+    "removeEventListener" in value &&
+    typeof value.removeEventListener === "function"
+  );
 }
 
 function checkTimeout(timeoutMs: number): number {
@@ -31,7 +40,10 @@ function checkTimeout(timeoutMs: number): number {
 export class HttpClient {
   private readonly timeoutMs: number;
 
-  constructor(private readonly apiKey: string, options: NubanOptions) {
+  constructor(
+    private readonly apiKey: string,
+    options: NubanOptions
+  ) {
     if (!isOptions(options)) throw new TypeError("Expected a client options object");
     const { timeoutMs = 10_000 } = options;
     this.timeoutMs = checkTimeout(timeoutMs);
@@ -43,11 +55,17 @@ export class HttpClient {
     body?: Record<string, string>
   ): Promise<unknown> {
     if (!isOptions(options)) {
-      throw new RequestError(ValidationErrorCode.INVALID_REQUEST_OPTIONS, "Expected a request options object");
+      throw new RequestError(
+        ValidationErrorCode.INVALID_REQUEST_OPTIONS,
+        "Expected a request options object"
+      );
     }
     const { timeoutMs = this.timeoutMs, signal } = options;
     if (signal !== undefined && !isSignal(signal)) {
-      throw new RequestError(ValidationErrorCode.INVALID_REQUEST_OPTIONS, "Expected an AbortSignal");
+      throw new RequestError(
+        ValidationErrorCode.INVALID_REQUEST_OPTIONS,
+        "Expected an AbortSignal"
+      );
     }
     try {
       checkTimeout(timeoutMs);
@@ -65,10 +83,12 @@ export class HttpClient {
     const cancel = () => controller.abort(cancelled());
     signal?.addEventListener("abort", cancel, { once: true });
     const timer = setTimeout(() => {
-      controller.abort(new RequestError(
-        ValidationErrorCode.REQUEST_TIMEOUT,
-        `Request timed out after ${timeoutMs} ms`
-      ));
+      controller.abort(
+        new RequestError(
+          ValidationErrorCode.REQUEST_TIMEOUT,
+          `Request timed out after ${timeoutMs} ms`
+        )
+      );
     }, timeoutMs);
 
     try {
