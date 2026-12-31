@@ -460,7 +460,7 @@ MIT License - see the [LICENSE](LICENSE) file for details.
 
 ## Author
 
-[Retzam](https://github.com/Younggregs)
+[Retzam Danladi](https://github.com/Younggregs)
 
 ## Support
 

@@ -1,4 +1,4 @@
-import { isAccountNumber, isNubanCode, matchesChecksum } from "./checksum";
+import { createChecksumMatcher, isAccountNumber, isNubanCode } from "./checksum";
 import { BankProperty, PaymentProvider, type Bank } from "./types";
 
 export function isProviderCode(value: unknown): value is string {
@@ -23,11 +23,12 @@ export function getPossibleNubanBanks(
     return [];
   }
 
+  const matches = createChecksumMatcher(accountNumber);
   return banks.filter((bank) =>
-    hasBankFields(bank) &&
+    isNubanCode(bank?.nubanCode) &&
     !bank.historicalReason &&
-    isNubanCode(bank.nubanCode) &&
-    matchesChecksum(accountNumber, bank.nubanCode)
+    hasBankFields(bank) &&
+    matches(bank.nubanCode)
   );
 }
 
