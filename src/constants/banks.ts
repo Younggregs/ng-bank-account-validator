@@ -1,4 +1,4 @@
-import type { Bank } from "../types";
+import type { Bank, ReadonlyBank } from "../types";
 
 type DirectoryEntry = Omit<Bank, "oldCode" | "weight"> & {
   weighted?: {
@@ -11,15 +11,18 @@ type DirectoryEntry = Omit<Bank, "oldCode" | "weight"> & {
 
 // The two public lists historically use different IDs and some display names.
 function buildDirectory(entries: DirectoryEntry[]) {
-  const banks: Bank[] = [];
-  const weightedBanks: Bank[] = [];
+  const banks: ReadonlyBank[] = [];
+  const weightedBanks: ReadonlyBank[] = [];
 
   for (const { weighted, ...bank } of entries) {
-    banks.push(bank);
-    if (weighted) weightedBanks.push({ ...bank, ...weighted });
+    // The two records share these nested values.
+    if (bank.aliases) Object.freeze(bank.aliases);
+    if (bank.providerCodes) Object.freeze(bank.providerCodes);
+    banks.push(Object.freeze(bank));
+    if (weighted) weightedBanks.push(Object.freeze({ ...bank, ...weighted }));
   }
 
-  return { banks, weightedBanks };
+  return { banks: Object.freeze(banks), weightedBanks: Object.freeze(weightedBanks) };
 }
 
 export const {

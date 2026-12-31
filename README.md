@@ -296,17 +296,43 @@ constructor(apiKey: string, paymentProvider: PaymentProvider, options?: NubanOpt
 - `resolveCardBin(firstSixDigits: string, options?: RequestOptions): Promise<CardBinResponse>`
 - `static generateCheckDigit(serial: string, nubanCode: string): number`
 - `static validateChecksum(accountNumber: string, nubanCode: string): boolean`
-- `static getPossibleNubanBanks(accountNumber: string, banks?: Bank[]): Bank[]`
-- `static searchBanks(query?: string, options?: BankSearchOptions): Bank[]`
-- `static rankBanks(banks?: readonly Bank[], weightsBySlug?: Readonly<Record<string, number>>): Bank[]`
+- `static getPossibleNubanBanks(accountNumber: string, banks?: readonly Bank[]): ReadonlyBank[]`
+- `static searchBanks(query?: string, options?: BankSearchOptions): ReadonlyBank[]`
+- `static rankBanks(banks?: readonly Bank[], weightsBySlug?: Readonly<Record<string, number>>): ReadonlyBank[]`
 - `static getProviderBankCode(bank: Bank, provider: PaymentProvider): string | null | undefined`
-- `static getProviderBanks(provider: PaymentProvider, banks?: readonly Bank[]): Bank[]`
-- `static getBank(value: string, property: BankProperty): Bank | undefined`
+- `static getProviderBanks(provider: PaymentProvider, banks?: readonly Bank[]): ReadonlyBank[]`
+- `static getBank(value: string, property: BankProperty): ReadonlyBank | undefined`
 
 #### Static Properties
 
-- `banks: Bank[]` - Bundled bank directory including historical entries
-- `weightedBanks: Bank[]` - Bundled shortlist with legacy identifiers
+- `banks: readonly ReadonlyBank[]` - Bundled bank directory including historical entries
+- `weightedBanks: readonly ReadonlyBank[]` - Bundled shortlist with legacy identifiers
+
+### Working with read-only bank records
+
+The bundled arrays, records, aliases and provider mappings are frozen.
+Replacing a directory or changing a shared record can now throw a
+`TypeError` in strict mode. TypeScript exposes these records as
+`ReadonlyBank`. Search, ranking and filtering return new arrays that
+you can reorder. Their entries still reference the original records.
+
+```typescript
+// Copy the array before sorting.
+const alphabetical = [...Nuban.banks].sort((a, b) => a.name.localeCompare(b.name));
+
+// Copy any nested values you plan to change.
+const source = Nuban.weightedBanks[0];
+const custom = {
+  ...source,
+  aliases: [...(source.aliases ?? [])],
+  providerCodes: { ...source.providerCodes },
+};
+custom.aliases.push("My preferred bank");
+const matches = Nuban.searchBanks("preferred", { banks: [custom] });
+```
+
+The package does not freeze caller-supplied arrays or records. Keep your
+own references when editing custom data.
 
 ## Types
 
