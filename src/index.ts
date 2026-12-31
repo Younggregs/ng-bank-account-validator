@@ -4,3 +4,4 @@ export { ValidationErrorCode } from "./errors";
 export { BankProperty, CardBrand, CardType, PaymentProvider } from "./types";
 export type { AccountValidationResponse, Bank, CardBinResponse } from "./types";
 export type { NubanOptions, RequestOptions } from "./http";
+export type { BankSearchOptions } from "./bank-search";
