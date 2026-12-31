@@ -18,10 +18,7 @@ import {
 } from "./types";
 
 /**
- * Nigerian NUBAN Account Validator
- * @class Nuban
- * @description Validates Nigerian bank account numbers using
- * NUBAN algorithm and bank APIs
+ * Check NUBANs offline or resolve accounts and card BINs through a provider.
  */
 export class Nuban {
   private readonly http: HttpClient;
@@ -38,18 +35,17 @@ export class Nuban {
   }
 
   /**
-   * Creates an instance of NUBAN validator
-   * @param apiKey - The API key for the payment provider (Paystack or Flutterwave)
-   * @param paymentProvider - The payment provider to use (PAYSTACK or FLUTTERWAVE)
-   * @throws Will throw an error if credentials are missing or client options are invalid
-   *
+   * Create a client for provider lookups.
+   * @param apiKey - Provider secret key containing only visible ASCII characters.
+   * @param paymentProvider - Paystack or Flutterwave.
+   * @param options - Default request timeout in milliseconds (10,000 by default).
+   * @throws If credentials are missing or the key or options are malformed.
    * @example
    * ```typescript
-   * // Initialize with Paystack
-   * const nuban = new Nuban('sk_test_...', PaymentProvider.PAYSTACK);
-   *
-   * // Initialize with Flutterwave
-   * const nuban = new Nuban('FLWSECK_TEST-...', PaymentProvider.FLUTTERWAVE);
+   * import { Nuban, PaymentProvider } from "ng-bank-account-validator";
+   * export function createClient(apiKey: string) {
+   *   return new Nuban(apiKey, PaymentProvider.PAYSTACK);
+   * }
    * ```
    */
   constructor(apiKey: string, paymentProvider: PaymentProvider, options: NubanOptions = {}) {
@@ -65,22 +61,19 @@ export class Nuban {
   }
 
   /**
-   * Validates a Nigerian NUBAN account number
-   * @param accountNumber - The account number to validate (10 digits)
-   * @param bankCode - A bank record or an explicit provider code
-   * @returns Promise<AccountValidationResponse>
-   *
+   * Check the account number format and resolve it through the provider.
+   * Use validateChecksum separately for offline checksum validation.
+   * @param accountNumber - Exactly ten digits, including leading zeros.
+   * @param bankCode - A bank record or a provider code sent unchanged.
+   * @param options - Timeout override and cancellation signal.
+   * @returns Account details on success or a failure with an error code.
    * @example
    * ```typescript
-   * const nuban = new Nuban('your-api-key', 'PAYSTACK');
-   *
-   * // Validate account using Paystack
-   * const result = await nuban.validateAccount('0123456789', '057');
-   * // { status: true, message: 'Account found', data: { account_name: 'John Doe', ... } }
-   *
-   * // Invalid account number
-   * const invalid = await nuban.validateAccount('12345', '057');
-   * // { status: false, errorCode: 'INVALID_ACCOUNT_NUMBER', message: 'Invalid account number, digits should be exactly 10' }
+   * import type { Nuban } from "ng-bank-account-validator";
+   * export async function lookup(client: Nuban, accountNumber: string) {
+   *   const result = await client.validateAccount(accountNumber, "057");
+   *   return result.status ? result.data.account_name : result.errorCode;
+   * }
    * ```
    */
   async validateAccount(
@@ -133,28 +126,17 @@ export class Nuban {
   }
 
   /**
-   * Resolves card BIN (Bank Identification Number) information
-   * @param firstSixDigits - First 6 digits of the card number
-   * @returns Promise<CardBinResponse> Card BIN information including brand, type, and issuing bank
-   *
-   * Returns status false if the card BIN resolution fails.
-   *
+   * Resolve a card BIN through the configured provider.
+   * @param firstSixDigits - Exactly six digits as a string.
+   * @param options - Timeout override and cancellation signal.
+   * @returns Card details on success or a failure with an error code.
    * @example
    * ```typescript
-   * const nuban = new Nuban('your-api-key', PaymentProvider.PAYSTACK);
-   *
-   * // Resolve card BIN
-   * const cardInfo = await nuban.resolveCardBin('123456');
-   * // {
-   * //   status: true,
-   * //   message: 'Card BIN resolved',
-   * //   data: {
-   * //     bin: '123456',
-   * //     brand: 'VISA',
-   * //     card_type: 'DEBIT',
-   * //     bank: 'Access Bank'
-   * //   }
-   * // }
+   * import type { Nuban } from "ng-bank-account-validator";
+   * export async function issuer(client: Nuban, bin: string) {
+   *   const result = await client.resolveCardBin(bin);
+   *   return result.status ? result.data.bank : result.errorCode;
+   * }
    * ```
    */
   async resolveCardBin(
@@ -199,7 +181,7 @@ export class Nuban {
    * @see {@link https://www.cbn.gov.ng/out/2020/psmd/revised%20standards%20on%20nigeria%20uniform%20bank%20account%20number%20(nuban)%20for%20banks%20and%20other%20financial%20institutions%20.pdf CBN NUBAN Standard}
    *
    * @param accountNumber - The 10-digit NUBAN account number to validate
-   * @param banks - Optional array of banks to check against (defaults to all Nigerian banks)
+   * @param banks - Optional array of banks to check against (defaults to Nuban.banks)
    * @returns Array of banks that could have issued the account number
    *
    * Historical entries and banks without a checksum prefix are skipped. A match
@@ -244,7 +226,7 @@ export class Nuban {
     return searchBanks(query, options, Nuban.banks);
   }
 
-  /** Find a bank by slug, directory code or legacy code. */
+  /** Search banks by slug or directory code. Legacy codes search weightedBanks only. */
   static getBank(value: string, property: BankProperty): ReadonlyBank | undefined {
     return directory.getBank(value, property, this.banks, this.weightedBanks);
   }
