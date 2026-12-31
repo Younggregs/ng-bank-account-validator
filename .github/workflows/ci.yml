@@ -48,8 +48,8 @@ jobs:
       - name: Check emitted declarations without source aliases
         run: npm run check:declarations
 
-      - name: Check CommonJS and ESM entry points
-        run: npm run check:modules
+      - name: Check packed CommonJS, ESM and TypeScript consumers
+        run: npm run check:package
 
       - name: Type-check tests
         run: npm run check:tests
