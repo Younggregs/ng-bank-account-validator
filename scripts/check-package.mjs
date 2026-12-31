@@ -1,6 +1,13 @@
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { copyFileSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import {
+  copyFileSync,
+  readFileSync,
+  mkdtempSync,
+  readdirSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
 import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import { join, sep } from "node:path";
@@ -54,6 +61,19 @@ try {
   // Resolve through the installed package without the repository's compiler settings.
   copyFileSync("tests/types/modules.mts", join(consumer, "modules.mts"));
   copyFileSync("tests/types/commonjs.cts", join(consumer, "commonjs.cts"));
+  // Compile each published example independently so missing imports cannot leak across snippets.
+  const examples = [];
+  for (const file of ["README.md", "dist/nuban.d.ts"]) {
+    const docs = readFileSync(join(consumer, "node_modules", manifest.name, file), "utf8");
+    const blocks = [...docs.matchAll(/\x60{3}typescript\r?\n([\s\S]*?)\x60{3}/g)];
+    assert.ok(blocks.length, "No TypeScript examples found in " + file);
+    for (const [index, match] of blocks.entries()) {
+      const name = file.split("/").pop() + "-" + (index + 1) + ".mts";
+      const source = file.endsWith(".ts") ? match[1].replace(/^[ \t]*\* ?/gm, "") : match[1];
+      writeFileSync(join(consumer, name), source);
+      examples.push(name);
+    }
+  }
   for (const mode of ["Node16", "NodeNext", "Bundler"]) {
     const module = mode === "Bundler" ? "Preserve" : mode;
     execFileSync(
@@ -70,6 +90,7 @@ try {
         mode,
         "modules.mts",
         "commonjs.cts",
+        ...examples,
       ],
       { cwd: consumer, stdio: "inherit" }
     );

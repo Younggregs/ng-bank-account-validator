@@ -1,8 +1,8 @@
 # ng-bank-account-validator
 
-A TypeScript/Javascript package for validating Nigerian NUBAN (Nigerian Uniform Bank Account Number) bank accounts using Paystack or Flutterwave APIs.
-
-A key advantage here is that you can swap payment providers and get the same response.
+Use TypeScript or JavaScript to check a Nigeria Uniform Bank Account Number (NUBAN)
+offline or resolve account details and card BINs through Paystack or Flutterwave.
+Both providers use the same response format.
 
 [![npm version](https://badge.fury.io/js/ng-bank-account-validator.svg)](https://www.npmjs.com/package/ng-bank-account-validator)
 [![TypeScript](https://img.shields.io/badge/TypeScript-6.0-blue.svg)](https://www.typescriptlang.org/)
@@ -54,12 +54,14 @@ the package root for the public API.
 ```typescript
 import { Nuban, PaymentProvider } from "ng-bank-account-validator";
 
-// Initialize with Paystack
-const nuban = new Nuban("sk_test_your_paystack_key", PaymentProvider.PAYSTACK);
-
-// Or initialize with Flutterwave
-const nuban = new Nuban("FLWSECK_TEST_your_flutterwave_key", PaymentProvider.FLUTTERWAVE);
+// Pass the chosen provider's secret key from your server configuration.
+export function createClient(apiKey: string, provider = PaymentProvider.PAYSTACK) {
+  return new Nuban(apiKey, provider);
+}
 ```
+
+Use `PaymentProvider.FLUTTERWAVE` for Flutterwave. Static methods work
+without credentials or a client instance.
 
 ### Runtime input validation
 
@@ -83,21 +85,13 @@ default throws a `RangeError`. An invalid override, timeout or cancellation
 returns `status: false` with a descriptive message.
 
 ```typescript
-const client = new Nuban(process.env.PAYSTACK_SECRET_KEY!, PaymentProvider.PAYSTACK, {
-  timeoutMs: 5000,
-});
+import { Nuban, PaymentProvider } from "ng-bank-account-validator";
 
-const controller = new AbortController();
-const pending = client.validateAccount("0123456789", "057", {
-  signal: controller.signal,
-  timeoutMs: 3000,
-});
-
-// Call this when the user cancels the lookup.
-controller.abort();
-const cancelled = await pending;
-
-const card = await client.resolveCardBin("123456", { timeoutMs: 2000 });
+export async function lookup(apiKey: string, accountNumber: string, signal: AbortSignal) {
+  const client = new Nuban(apiKey, PaymentProvider.PAYSTACK, { timeoutMs: 5000 });
+  // The caller can cancel the request with its AbortController.
+  return client.validateAccount(accountNumber, "057", { signal, timeoutMs: 3000 });
+}
 ```
 
 ### Select a provider bank code
@@ -109,7 +103,6 @@ const bank = Nuban.getBank("kuda_microfinance_bank", BankProperty.SLUG);
 if (bank) {
   Nuban.getProviderBankCode(bank, PaymentProvider.PAYSTACK); // "50211"
   Nuban.getProviderBankCode(bank, PaymentProvider.FLUTTERWAVE); // "090267"
-  const result = await nuban.validateAccount("0123456789", bank);
 }
 
 const choices = Nuban.getProviderBanks(PaymentProvider.PAYSTACK);
@@ -119,7 +112,7 @@ const choices = Nuban.getProviderBanks(PaymentProvider.PAYSTACK);
 non-historical entries with a mapped code. This is a snapshot, so check
 [Paystack](https://paystack.com/docs/api/miscellaneous/#bank) or
 [Flutterwave](https://developer.flutterwave.com/api/banks/get-all-banks)
-for current availability. See [mapping rules](BANKS.md#provider-codes).
+for current availability. See [mapping rules](https://github.com/Younggregs/ng-bank-account-validator/blob/main/BANKS.md#provider-codes).
 
 For custom banks, set `providerCodes` using the provider enum keys.
 An absent mapping returns `undefined`. Explicit `null` means confirmed
@@ -130,17 +123,15 @@ as the provider code, preserving case and leading zeros.
 ### Validate Account Number
 
 ```typescript
-const result = await nuban.validateAccount("0123456789", "057");
-// Returns:
-// {
-//   status: true,
-//   message: 'Account found',
-//   data: {
-//     account_number: '0123456789',
-//     account_name: 'John Doe',
-//     bank_code: '057'
-//   }
-// }
+import { BankProperty, Nuban } from "ng-bank-account-validator";
+
+export async function resolveKuda(client: Nuban, accountNumber: string) {
+  const bank = Nuban.getBank("kuda_microfinance_bank", BankProperty.SLUG);
+  if (!bank) throw new Error("Missing directory entry");
+  const result = await client.validateAccount(accountNumber, bank);
+  if (result.status) return result.data.account_name;
+  throw new Error(result.message);
+}
 ```
 
 ### Resolve Card BIN
@@ -152,18 +143,13 @@ a product label in the issuer name. The parser removes recognized trailing
 labels such as `DEBITCLASSIC` and preserves unfamiliar text.
 
 ```typescript
-const cardInfo = await nuban.resolveCardBin("123456");
-// Returns:
-// {
-//   status: true,
-//   message: 'Card BIN resolved',
-//   data: {
-//     bin: '123456',
-//     brand: 'VISA',
-//     card_type: 'DEBIT',
-//     bank: 'Access Bank'
-//   }
-// }
+import type { Nuban } from "ng-bank-account-validator";
+
+export async function resolveIssuer(client: Nuban, bin: string) {
+  const result = await client.resolveCardBin(bin, { timeoutMs: 2000 });
+  if (result.status) return result.data.bank;
+  throw new Error(result.message);
+}
 ```
 
 ### Offline checksum validation
@@ -196,7 +182,7 @@ Offline lookup skips historical records and entries without a checksum prefix.
 Both bank lists retain historical identifiers for lookup. Filter out entries
 with `historicalReason` when building a picker. An unflagged record does not
 guarantee a current licence or provider support. Check the provider's live
-directory before offering a destination. See the [directory audit](BANKS.md)
+directory before offering a destination. See the [directory audit](https://github.com/Younggregs/ng-bank-account-validator/blob/main/BANKS.md)
 for coverage and sources. A checksum match cannot confirm account existence
 or ownership.
 
@@ -206,14 +192,18 @@ prefix a three-digit DMB institution code with `000` (011 becomes 000011)
 or a five-digit OFI institution code with `9` (50547 becomes 950547).
 
 ```typescript
+import { Nuban } from "ng-bank-account-validator";
+
 // Get all possible banks for an account number
-const possibleBanks = Nuban.getPossibleNubanBanks("0123456789");
+const possibleBanks = Nuban.getPossibleNubanBanks("0000014579");
 
 // Limit candidates to the bundled shortlist
-const popularBanks = Nuban.getPossibleNubanBanks("0123456789", Nuban.weightedBanks);
+const popularBanks = Nuban.getPossibleNubanBanks("0000014579", Nuban.weightedBanks);
 
-// Create and use your own custom banks.
-const customMatches = Nuban.getPossibleNubanBanks("0123456789", CustomArrayOfBanks);
+const customBanks = [
+  { id: 1, name: "First Bank", slug: "first_bank", code: "000016", nubanCode: "000011" },
+];
+const customMatches = Nuban.getPossibleNubanBanks("0000014579", customBanks);
 ```
 
 ### Rank banks
@@ -222,6 +212,8 @@ Use `Nuban.rankBanks()` for a directory picker, or pass checksum matches
 to rank only those candidates. The example uses fictional selection counts.
 
 ```typescript
+import { Nuban } from "ng-bank-account-validator";
+
 const matches = Nuban.getPossibleNubanBanks("0000014579");
 const ranked = Nuban.rankBanks(matches, {
   united_bank_for_africa: 42,
@@ -268,20 +260,14 @@ array as `banks` and a positive integer as `limit` to cap results.
 ### Get Bank
 
 ```typescript
-// Get bank by slug, code or old code.
-//
-// Note: Using BankProperty.OLD_CODE searches only weightedBanks
-// because that is the list of banks with oldCodes.
-const bank = Nuban.getBank("000013", BankProperty.CODE);
+import { BankProperty, Nuban } from "ng-bank-account-validator";
 
-// Returns:
-// {
-//   id: 11;
-//   slug: 'bank_slug'
-//   name: 'bank_name',
-//   code: '000013'
-// }
+const bank = Nuban.getBank("000013", BankProperty.CODE);
+console.log(bank?.name); // GUARANTY TRUST BANK
 ```
+
+`CODE` and `SLUG` search `Nuban.banks`. `OLD_CODE` searches only
+`Nuban.weightedBanks`. A missing record returns `undefined`.
 
 ## API Reference
 
@@ -289,17 +275,10 @@ const bank = Nuban.getBank("000013", BankProperty.CODE);
 
 #### Constructor
 
-```typescript
-interface NubanOptions {
-  timeoutMs?: number;
-}
+`new Nuban(apiKey: string, paymentProvider: PaymentProvider, options?: NubanOptions)`
 
-interface RequestOptions extends NubanOptions {
-  signal?: AbortSignal;
-}
-
-constructor(apiKey: string, paymentProvider: PaymentProvider, options?: NubanOptions)
-```
+`NubanOptions` accepts an optional `timeoutMs`. Per-call `RequestOptions`
+also accepts an optional `signal` of type `AbortSignal`.
 
 #### Methods
 
@@ -328,6 +307,8 @@ Replacing a directory or changing a shared record can now throw a
 you can reorder. Their entries still reference the original records.
 
 ```typescript
+import { Nuban } from "ng-bank-account-validator";
+
 // Copy the array before sorting.
 const alphabetical = [...Nuban.banks].sort((a, b) => a.name.localeCompare(b.name));
 
@@ -347,105 +328,25 @@ own references when editing custom data.
 
 ## Types
 
-### `PaymentProvider`
+### Directory types
 
-```typescript
-enum PaymentProvider {
-  PAYSTACK = "PAYSTACK",
-  FLUTTERWAVE = "FLUTTERWAVE",
-}
-```
-
-### `Bank`
-
-```typescript
-interface Bank {
-  id: number;
-  slug: string;
-  name: string;
-  aliases?: readonly string[];
-  code: string; // Directory identifier
-  // Missing means unverified. Only explicit null means unsupported.
-  providerCodes?: Partial<Record<PaymentProvider, string | null>>;
-  historicalReason?: "merged" | "revoked";
-  nubanCode?: string; // Six-digit CBN checksum prefix
-  oldCode?: string; // Old 3 Digit Codes.
-  weight?: number;
-}
-```
-
-### `BankProperty`
-
-```typescript
-export enum BankProperty {
-  SLUG = "SLUG",
-  CODE = "CODE",
-  OLD_CODE = "OLD_CODE",
-}
-```
+Import `Bank` for custom records and `ReadonlyBank` for lookup results.
+Each bank requires a numeric `id` and strings for `name`, `slug` and `code`.
+Optional fields include `aliases`, `providerCodes`, `historicalReason`,
+`nubanCode`, `oldCode` and `weight`.
 
 ### Response types
 
-Both methods use `status` to distinguish successful and failed results.
-TypeScript narrows the result after a status check.
+Check `status` before accessing `data`. Both response types include a
+`message` and expose `errorCode` on failure.
 
-```typescript
-const result = await nuban.validateAccount("0123456789", "057");
-if (result.status) {
-  console.log(result.data.account_name);
-} else {
-  console.warn(result.errorCode, result.message);
-}
-```
+| Response                    | Required success fields in `data`                                   | Optional         |
+| --------------------------- | ------------------------------------------------------------------- | ---------------- |
+| `AccountValidationResponse` | `account_number`, `account_name`                                    | `bank_code`      |
+| `CardBinResponse`           | `bin`, `country_code`, `country_name`, `card_type`, `brand`, `bank` | `linked_bank_id` |
 
-The exported response types share this internal helper.
-
-```typescript
-type LookupResponse<T> =
-  | { status: true; message: string; data: T; errorCode?: never }
-  | { status: false; message: string; errorCode: ValidationErrorCode; data?: never };
-
-type AccountValidationResponse = LookupResponse<{
-  account_number: string;
-  account_name: string;
-  bank_code?: string;
-}>;
-```
-
-### `CardType`
-
-```typescript
-enum CardType {
-  DEBIT = "DEBIT",
-  CREDIT = "CREDIT",
-  UNKNOWN = "UNKNOWN",
-}
-```
-
-### `CardBrand`
-
-```typescript
-enum CardBrand {
-  MASTERCARD = "MASTERCARD",
-  VERVE = "VERVE",
-  VISA = "VISA",
-  UNKNOWN = "UNKNOWN",
-}
-```
-
-### `CardBinResponse`
-
-```typescript
-type CardBinResponse = LookupResponse<{
-  bin: string;
-  country_code: string;
-  country_name: string;
-  card_type: CardType;
-  brand: CardBrand;
-  bank: string;
-  linked_bank_id?: number;
-}>;
-```
+`CardType` includes `DEBIT`, `CREDIT` and `UNKNOWN`.
+`CardBrand` includes `MASTERCARD`, `VERVE`, `VISA` and `UNKNOWN`.
 
 **TypeScript migration:** The response interfaces are now union types.
 Replace interface inheritance with an intersection such as
@@ -461,11 +362,12 @@ for program logic because message wording can change. Constructor errors
 still throw synchronously.
 
 ```typescript
-import { ValidationErrorCode } from "ng-bank-account-validator";
+import { ValidationErrorCode, type AccountValidationResponse } from "ng-bank-account-validator";
 
-const result = await nuban.validateAccount("0123456789", "057");
-if (!result.status && result.errorCode === ValidationErrorCode.RATE_LIMITED) {
-  console.warn("Too many requests. Please try again later.");
+export function handleFailure(result: AccountValidationResponse) {
+  if (!result.status && result.errorCode === ValidationErrorCode.RATE_LIMITED) {
+    console.warn("Too many requests. Please try again later.");
+  }
 }
 ```
 
