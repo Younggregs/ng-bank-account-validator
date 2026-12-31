@@ -23,6 +23,7 @@ Thank you for considering contributing to ng-bank-account-validator! I welcome c
 
 - Follow the project's coding style.
 - Ensure your changes do not break existing functionality.
+- Run `npm run check:tests` to type-check the test suite. Jest transpiles each file independently.
 - Run `npm run test:coverage` to test all source files and check the 95% global minimum for statements, branches, functions and lines.
 - Write clear commit messages:
   ```sh

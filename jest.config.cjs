@@ -1,5 +1,7 @@
 module.exports = {
-  preset: "ts-jest",
+  transform: {
+    "^.+\\.ts$": ["ts-jest", { tsconfig: "tsconfig.tests.json" }],
+  },
   testEnvironment: "node",
   roots: ["./tests", "./src"],
   collectCoverageFrom: ["src/**/*.ts"],
