@@ -4,6 +4,7 @@ export interface Bank {
   id: number;
   slug: string;
   name: string;
+  aliases?: readonly string[];
   code: string; // Directory identifier
   // Missing means unverified. Only explicit null means unsupported.
   providerCodes?: Partial<Record<PaymentProvider, string | null>>;

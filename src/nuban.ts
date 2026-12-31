@@ -1,3 +1,4 @@
+import { searchBanks, type BankSearchOptions } from "./bank-search";
 import * as directory from "./bank-directory";
 import { generateCheckDigit, isAccountNumber, validateChecksum } from "./checksum";
 import { failure, requestFailure, ValidationErrorCode } from "./errors";
@@ -230,6 +231,11 @@ export class Nuban {
     banks: readonly Bank[] = Nuban.banks
   ): Bank[] {
     return directory.getProviderBanks(provider, banks);
+  }
+
+  /** Search names, aliases, slugs and exact codes. Use an empty query to filter only. */
+  static searchBanks(query = "", options: BankSearchOptions = {}): Bank[] {
+    return searchBanks(query, options, Nuban.banks);
   }
 
   /** Find a bank by slug, directory code or legacy code. */

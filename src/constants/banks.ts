@@ -1319,6 +1319,7 @@ export const {
   {
     id: 185,
     slug: "first_bank_of_nigeria",
+    aliases: ["FirstBank", "FBN"],
     providerCodes: { PAYSTACK: "011", FLUTTERWAVE: "011" },
     nubanCode: "000011",
     name: "FIRST BANK OF NIGERIA",
@@ -1328,6 +1329,7 @@ export const {
   {
     id: 186,
     slug: "first_city_monument_bank",
+    aliases: ["FCMB"],
     providerCodes: { PAYSTACK: "214", FLUTTERWAVE: "214" },
     nubanCode: "000214",
     name: "FIRST CITY MONUMENT BANK",
@@ -1603,6 +1605,7 @@ export const {
   {
     id: 225,
     slug: "guarantee_trust_bank",
+    aliases: ["GTBank", "GTB"],
     providerCodes: { PAYSTACK: "058", FLUTTERWAVE: "058" },
     nubanCode: "000058",
     name: "GUARANTY TRUST BANK",
@@ -2131,6 +2134,7 @@ export const {
   {
     id: 300,
     slug: "kuda_microfinance_bank",
+    aliases: ["Kuda Bank", "Kuda MFB"],
     providerCodes: { PAYSTACK: "50211", FLUTTERWAVE: "090267" },
     nubanCode: "950211",
     name: "KUDA MICROFINANCE BANK",
@@ -3706,6 +3710,7 @@ export const {
   {
     id: 523,
     slug: "united_bank_for_africa",
+    aliases: ["UBA"],
     providerCodes: { PAYSTACK: "033", FLUTTERWAVE: "033" },
     nubanCode: "000033",
     name: "UNITED BANK FOR AFRICA",

@@ -228,6 +228,32 @@ Ties preserve input order. The returned array shares the original bank
 objects. Ranking leaves the input unchanged and never changes checksum
 eligibility. Scores express display preferences and cannot confirm ownership.
 
+### Search and filter banks
+
+```typescript
+import { Nuban, PaymentProvider, type BankSearchOptions } from "ng-bank-account-validator";
+
+const options: BankSearchOptions = {
+  provider: PaymentProvider.PAYSTACK,
+  limit: 10,
+};
+const matches = Nuban.searchBanks("GT Bank", options);
+const withPrefixes = Nuban.searchBanks("", { hasNubanCode: true });
+const shortlist = Nuban.searchBanks("first", { banks: Nuban.weightedBanks });
+```
+
+Search runs offline. Names, slugs and aliases ignore case, punctuation and
+spacing. Exact matches come before partial matches, preserving input order
+within each group. Codes match in full, ignoring case and retaining leading
+zeros. Search checks directory codes, legacy codes when present and mapped
+provider codes. With `provider`, only banks mapped to that provider are
+eligible and code searches use only that provider's code.
+
+Omit the query or use an empty string to filter only. Historical records
+are hidden unless `includeHistorical` is true. Use `hasNubanCode: false` to
+find entries missing a valid checksum prefix. Pass a custom or ranked
+array as `banks` and a positive integer as `limit` to cap results.
+
 ### Get Bank
 
 ```typescript
@@ -271,6 +297,7 @@ constructor(apiKey: string, paymentProvider: PaymentProvider, options?: NubanOpt
 - `static generateCheckDigit(serial: string, nubanCode: string): number`
 - `static validateChecksum(accountNumber: string, nubanCode: string): boolean`
 - `static getPossibleNubanBanks(accountNumber: string, banks?: Bank[]): Bank[]`
+- `static searchBanks(query?: string, options?: BankSearchOptions): Bank[]`
 - `static rankBanks(banks?: readonly Bank[], weightsBySlug?: Readonly<Record<string, number>>): Bank[]`
 - `static getProviderBankCode(bank: Bank, provider: PaymentProvider): string | null | undefined`
 - `static getProviderBanks(provider: PaymentProvider, banks?: readonly Bank[]): Bank[]`
@@ -299,6 +326,7 @@ interface Bank {
   id: number;
   slug: string;
   name: string;
+  aliases?: readonly string[];
   code: string; // Directory identifier
   // Missing means unverified. Only explicit null means unsupported.
   providerCodes?: Partial<Record<PaymentProvider, string | null>>;
