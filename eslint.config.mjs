@@ -15,13 +15,13 @@ export default defineConfig(
     extends: [tseslint.configs.recommended],
   },
   {
-    files: ["tests/types/**/*.{ts,mts}"],
+    files: ["tests/types/**/*.{ts,mts,cts}"],
     // Compile-only fixtures intentionally declare values to assert their types.
     rules: { "@typescript-eslint/no-unused-vars": "off" },
   },
   {
-    files: ["tests/types/modules.mts"],
-    // This fixture checks CommonJS and ESM in the same TypeScript consumer.
+    files: ["tests/types/modules.mts", "tests/types/commonjs.cts"],
+    // These fixtures exercise TypeScript CommonJS imports.
     rules: { "@typescript-eslint/no-require-imports": ["error", { allowAsImport: true }] },
   }
 );

@@ -46,6 +46,21 @@ when Jest produces coverage but a threshold fails.
 Run `npm run test:coverage` followed by `node scripts/coverage-summary.mjs`
 to reproduce the table locally.
 
+## Checking the npm package
+
+Run `npm run check:package` to build and pack the library, check the file
+list and install the tarball offline in a temporary project. This verifies
+CommonJS and ESM at runtime and compiles TypeScript consumers using Node16,
+NodeNext and Bundler resolution. The temporary project is removed afterwards.
+
+The expected package contains the README, license, manifest and compiled
+JavaScript and declaration files for each source module. If the check detects
+stale files in `dist`, inspect the unexpected files before removing them.
+
+Run `npm run check:release` for the full local release checks, including
+lint, formatting, type checks and test coverage. npm runs this command through
+`prepublishOnly` before publishing. Neither check command publishes a release.
+
 ## Submitting a Pull Request (PR)
 
 1. **Push Your Changes**:
