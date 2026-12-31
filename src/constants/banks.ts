@@ -25,10 +25,7 @@ function buildDirectory(entries: DirectoryEntry[]) {
   return { banks: Object.freeze(banks), weightedBanks: Object.freeze(weightedBanks) };
 }
 
-export const {
-  banks: NIGERIAN_BANKS,
-  weightedBanks: WEIGHTED_NIGERIAN_BANKS,
-} = buildDirectory([
+export const { banks: NIGERIAN_BANKS, weightedBanks: WEIGHTED_NIGERIAN_BANKS } = buildDirectory([
   {
     id: 1,
     slug: "9_payment_solutions_bank",

@@ -8,7 +8,7 @@ Thank you for considering contributing to ng-bank-account-validator! I welcome c
 2. **Clone the Repository** – Clone your fork locally:
    ```sh
    git clone https://github.com/Younggregs/ng-bank-account-validator.git
-   cd Retzam
+   cd ng-bank-account-validator
    ```
 3. **Install Dependencies** – Run:
    ```sh
@@ -21,6 +21,12 @@ Thank you for considering contributing to ng-bank-account-validator! I welcome c
 
 ## Making Changes
 
+Use Node.js 22.13+ on the 22.x line, or Node.js 24 or 26 for ESLint 10.
+The published package still supports Node.js 22 and newer.
+
+- Run `npm run lint` and `npm run format:check` to check the repository.
+- Use `npm run lint:fix` and `npm run format` to apply automatic fixes.
+- Review the resulting diff before committing.
 - Follow the project's coding style.
 - Ensure your changes do not break existing functionality.
 - Run `npm run check:tests` to type-check the test suite. Jest transpiles each file independently.

@@ -3,7 +3,7 @@ import { Nuban, PaymentProvider, ValidationErrorCode as Code } from "../src";
 
 afterEach(() => jest.restoreAllMocks());
 
-describe.each(Object.values(PaymentProvider))("%s errors", provider => {
+describe.each(Object.values(PaymentProvider))("%s errors", (provider) => {
   const client = new Nuban("test", provider);
   const account = () => client.validateAccount("0123456789", "057");
   const card = () => client.resolveCardBin("123456");
@@ -21,7 +21,9 @@ describe.each(Object.values(PaymentProvider))("%s errors", provider => {
     jest.spyOn(global, "fetch").mockResolvedValue(new Response(null, { status }));
     for (const lookup of [account, card]) {
       expect(await lookup()).toEqual({
-        status: false, message: expect.stringContaining(String(status)), errorCode,
+        status: false,
+        message: expect.stringContaining(String(status)),
+        errorCode,
       });
     }
   });
@@ -52,7 +54,9 @@ describe.each(Object.values(PaymentProvider))("%s errors", provider => {
 it("guards both endpoints against unsupported providers at runtime", async () => {
   const request = jest.spyOn(global, "fetch").mockRejectedValue(new Error());
   const client = new Nuban("test", "other" as PaymentProvider);
-  expect((await client.validateAccount("0123456789", "057")).errorCode).toBe(Code.UNSUPPORTED_PROVIDER);
+  expect((await client.validateAccount("0123456789", "057")).errorCode).toBe(
+    Code.UNSUPPORTED_PROVIDER
+  );
   expect((await client.resolveCardBin("123456")).errorCode).toBe(Code.UNSUPPORTED_PROVIDER);
   expect(request).not.toHaveBeenCalled();
 });

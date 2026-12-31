@@ -15,7 +15,7 @@ export const flutterwave: ProviderAdapter = {
     };
   },
 
-  binUrl: bin => CARD_BIN_URL.FLUTTERWAVE + bin,
+  binUrl: (bin) => CARD_BIN_URL.FLUTTERWAVE + bin,
   cardFields: flutterwaveFields,
 };
 
@@ -35,7 +35,9 @@ function flutterwaveFields(data: Record<string, unknown>, cardType: string) {
       bank = bank.slice(prefix[0].length).trim();
     }
   } else {
-    const suffix = bank.match(/\b(debit|credit)(?: ?(?:classic|gold|platinum|standard|premium|business))?$/i);
+    const suffix = bank.match(
+      /\b(debit|credit)(?: ?(?:classic|gold|platinum|standard|premium|business))?$/i
+    );
     if (suffix) {
       type = funding(suffix[1]);
       bank = bank.slice(0, suffix.index).trim();

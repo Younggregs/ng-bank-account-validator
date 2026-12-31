@@ -2,7 +2,7 @@ import { Bank, BankProperty, Nuban, PaymentProvider } from "../src";
 import { NIGERIAN_BANKS } from "../src/constants/banks";
 import { WEIGHTED_NIGERIAN_BANKS } from "../src/constants/weighted-bank";
 
-it.each(["banks", "weightedBanks"] as const)("protects Nuban.%s at runtime", key => {
+it.each(["banks", "weightedBanks"] as const)("protects Nuban.%s at runtime", (key) => {
   const list = Nuban[key];
   expect(Object.isFrozen(list)).toBe(true);
   expect(Reflect.set(Nuban, key, [])).toBe(false);
@@ -44,7 +44,11 @@ it("allows local result arrays to be reordered without changing the directory", 
 it("leaves custom records and nested values editable", () => {
   const aliases = ["Local"];
   const bank: Bank = {
-    id: 1, name: "Custom", slug: "custom", code: "000016", aliases,
+    id: 1,
+    name: "Custom",
+    slug: "custom",
+    code: "000016",
+    aliases,
     providerCodes: { PAYSTACK: "011" },
   };
   const banks = [bank];

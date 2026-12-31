@@ -13,7 +13,7 @@ name differs. Use the slug to match records across lists.
 - [Kuda's own sort code](https://help.kuda.com/en/articles/8954669-faqs)
   gives the prefix 950211. [Interswitch](https://docs.interswitchgroup.com/docs/receiving-institutions)
   pairs TAJ Bank 000026 with institution 302, giving 000302 under the
-  [CBN standard](https://www.cbn.gov.ng/out/2020/psmd/revised%20standards%20on%20nigeria%20uniform%20bank%20account%20number%20(nuban)%20for%20banks%20and%20other%20financial%20institutions%20.pdf).
+  [CBN standard](<https://www.cbn.gov.ng/out/2020/psmd/revised%20standards%20on%20nigeria%20uniform%20bank%20account%20number%20(nuban)%20for%20banks%20and%20other%20financial%20institutions%20.pdf>).
   It also confirms historical Diamond 000005 and Access 000014 as distinct entries.
 - Historical merger records cover [Diamond](https://www.accessbankplc.com/access/media/Financial-Report/Annual%20Reports/2019-Annual-Report.pdf),
   [Enterprise](https://businessday.ng/exclusives/article/heritage-bank-finally-seals-merger-deal-with-enterprise-bank-on-cbn-court-approvals/)
@@ -66,8 +66,7 @@ virtual bank and codes shared by unrelated institutions. For example,
 Flutterwave listed 090567 under two different names. If a name has multiple
 codes, prefer a code matching the directory identifier only when explicitly
 listed for that institution. Otherwise leave it for review. For example,
-Flutterwave lists NPF as both 552 and 070001. The bundled mapping selects
-070001. Callers can still pass an alternate code as a string.
+Flutterwave lists NPF as both 552 and 070001. The bundled mapping selects 070001. Callers can still pass an alternate code as a string.
 
 Missing mappings are unverified. Reserve explicit null for independently
 confirmed exclusions. This snapshot makes no such exclusions. Provider

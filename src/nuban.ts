@@ -52,11 +52,7 @@ export class Nuban {
    * const nuban = new Nuban('FLWSECK_TEST-...', PaymentProvider.FLUTTERWAVE);
    * ```
    */
-  constructor(
-    apiKey: string,
-    paymentProvider: PaymentProvider,
-    options: NubanOptions = {}
-  ) {
+  constructor(apiKey: string, paymentProvider: PaymentProvider, options: NubanOptions = {}) {
     if (typeof apiKey !== "string" || !/^[!-~]+$/.test(apiKey)) {
       throw new TypeError("API key must contain only visible ASCII characters");
     }
@@ -104,11 +100,15 @@ export class Nuban {
         return failure(ValidationErrorCode.UNSUPPORTED_PROVIDER, "Unsupported payment provider");
       }
 
-      const code = typeof bankCode === "string"
-        ? bankCode
-        : Nuban.getProviderBankCode(bankCode, this.paymentProvider);
+      const code =
+        typeof bankCode === "string"
+          ? bankCode
+          : Nuban.getProviderBankCode(bankCode, this.paymentProvider);
       if (code === null) {
-        return failure(ValidationErrorCode.BANK_NOT_SUPPORTED, "Bank is unsupported by this provider");
+        return failure(
+          ValidationErrorCode.BANK_NOT_SUPPORTED,
+          "Bank is unsupported by this provider"
+        );
       }
       if (code === undefined && typeof bankCode !== "string" && directory.hasBankFields(bankCode)) {
         return failure(
@@ -227,10 +227,7 @@ export class Nuban {
   }
 
   /** A string is mapped, null means unsupported, and undefined means unverified. */
-  static getProviderBankCode(
-    bank: Bank,
-    provider: PaymentProvider
-  ): string | null | undefined {
+  static getProviderBankCode(bank: Bank, provider: PaymentProvider): string | null | undefined {
     return directory.getProviderBankCode(bank, provider);
   }
 

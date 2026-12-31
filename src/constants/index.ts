@@ -1,8 +1,7 @@
 import type { PaymentProvider } from "../types";
 
 const PAYSTACK_VALIDATION_URL = "https://api.paystack.co/bank/resolve";
-const FLUTTERWAVE_VALIDATION_URL =
-  "https://api.flutterwave.com/v3/accounts/resolve";
+const FLUTTERWAVE_VALIDATION_URL = "https://api.flutterwave.com/v3/accounts/resolve";
 
 const VALIDATION_URL: Record<PaymentProvider, string> = {
   PAYSTACK: PAYSTACK_VALIDATION_URL,

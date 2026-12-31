@@ -24,8 +24,12 @@ it("parses the Flutterwave v3 example", async () => {
     status: true,
     message: "completed",
     data: {
-      bin, country_code: "GB", country_name: "UNITED KINGDOM",
-      brand: "VISA", card_type: "DEBIT", bank: "NATIONAL WESTMINSTER BANK PLC",
+      bin,
+      country_code: "GB",
+      country_name: "UNITED KINGDOM",
+      brand: "VISA",
+      card_type: "DEBIT",
+      bank: "NATIONAL WESTMINSTER BANK PLC",
     },
   });
 });
@@ -39,15 +43,24 @@ it.each([
   const data = { bin, issuing_country: " South   Africa za ", card_type, issuer_info };
   const result = await resolve({ status: "success", message: "OK", data });
   expect(result.data).toEqual({
-    bin, country_name: "South Africa", country_code: "ZA", brand, card_type: type, bank,
+    bin,
+    country_name: "South Africa",
+    country_code: "ZA",
+    brand,
+    card_type: type,
+    bank,
   });
 });
 
 it.each([
-  null, { ...sample, bin: "123457" }, { ...sample, issuer_info: null },
-  { ...sample, issuing_country: "Nigeria" }, { ...sample, card_type: "" },
-  { ...sample, issuing_country: "Nigeria 12" }, { ...sample, issuer_info: "DEBITCLASSIC" },
-])("rejects malformed Flutterwave data %#", async data => {
+  null,
+  { ...sample, bin: "123457" },
+  { ...sample, issuer_info: null },
+  { ...sample, issuing_country: "Nigeria" },
+  { ...sample, card_type: "" },
+  { ...sample, issuing_country: "Nigeria 12" },
+  { ...sample, issuer_info: "DEBITCLASSIC" },
+])("rejects malformed Flutterwave data %#", async (data) => {
   const result = await resolve({ status: "success", message: "OK", data });
   expect(result.status).toBe(false);
   expect(result.data).toBeUndefined();
@@ -63,8 +76,13 @@ it.each([
 
 it("normalizes Paystack and retains linked bank IDs", async () => {
   const data = {
-    bin, brand: "Mastercard", card_type: "debit", linked_bank_id: 9,
-    country_code: "NG", country_name: "Nigeria", bank: "Example Bank",
+    bin,
+    brand: "Mastercard",
+    card_type: "debit",
+    linked_bank_id: 9,
+    country_code: "NG",
+    country_name: "Nigeria",
+    bank: "Example Bank",
   };
   const result = await resolve({ status: true, message: "OK", data }, PaymentProvider.PAYSTACK);
   expect(result.data).toEqual({ ...data, brand: "MASTERCARD", card_type: "DEBIT" });
@@ -79,7 +97,11 @@ it("rejects full card numbers before making a request", async () => {
 
 it("rejects a Paystack card without a brand", async () => {
   const data = {
-    bin, country_name: "Nigeria", country_code: "NG", bank: "Example", card_type: "DEBIT",
+    bin,
+    country_name: "Nigeria",
+    country_code: "NG",
+    bank: "Example",
+    card_type: "DEBIT",
   };
   const result = await resolve({ status: true, message: "OK", data }, PaymentProvider.PAYSTACK);
   expect(result).toMatchObject({ status: false, errorCode: "INVALID_RESPONSE" });
@@ -90,7 +112,11 @@ it.each([
   [PaymentProvider.FLUTTERWAVE, true],
 ] as const)("rejects the other provider's BIN success status for %s", async (provider, status) => {
   const data = {
-    ...sample, country_name: "Nigeria", country_code: "NG", bank: "Example", brand: "VISA",
+    ...sample,
+    country_name: "Nigeria",
+    country_code: "NG",
+    bank: "Example",
+    brand: "VISA",
   };
   const result = await resolve({ status, message: "OK", data }, provider);
   expect(result).toMatchObject({ status: false, errorCode: "INVALID_RESPONSE" });

@@ -3,7 +3,7 @@ import { BankProperty, Nuban } from "../src";
 describe("bank directory", () => {
   it("has unique identifiers and normalized names", () => {
     for (const key of ["id", "slug", "code"] as const) {
-      const values = Nuban.banks.map(bank => bank[key]);
+      const values = Nuban.banks.map((bank) => bank[key]);
       expect(new Set(values).size).toBe(values.length);
     }
     for (const bank of Nuban.banks) {
@@ -28,7 +28,7 @@ describe("bank directory", () => {
       expect(bank).not.toHaveProperty("oldCode");
       expect(bank).not.toHaveProperty("weight");
     }
-    const ids = Nuban.weightedBanks.map(bank => bank.id);
+    const ids = Nuban.weightedBanks.map((bank) => bank.id);
     expect(new Set(ids).size).toBe(ids.length);
     for (const bank of Nuban.weightedBanks) {
       expect(bank.oldCode).toMatch(/^\d{3}$/);
@@ -57,11 +57,12 @@ describe("bank directory", () => {
 
   it("retains historical identifiers but excludes them from suggestions", () => {
     expect(Nuban.getBank("063", BankProperty.OLD_CODE)).toMatchObject({
-      code: "000005", historicalReason: "merged",
+      code: "000005",
+      historicalReason: "merged",
     });
     expect(Nuban.getBank("000020", BankProperty.CODE)?.historicalReason).toBe("revoked");
     for (const banks of [Nuban.banks, Nuban.weightedBanks]) {
-      const historical = banks.filter(bank => bank.historicalReason);
+      const historical = banks.filter((bank) => bank.historicalReason);
       for (let digit = 0; digit < 10; digit++) {
         expect(Nuban.getPossibleNubanBanks("000000000" + digit, historical)).toEqual([]);
       }
