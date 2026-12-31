@@ -27,6 +27,23 @@ automatically. You can also pass an explicit code from the provider's directory.
 npm install ng-bank-account-validator
 ```
 
+### Module formats
+
+Use named imports in ES modules and TypeScript.
+
+```typescript
+import { Nuban, PaymentProvider } from "ng-bank-account-validator";
+```
+
+Use `require` in CommonJS.
+
+```javascript
+const { Nuban, PaymentProvider } = require("ng-bank-account-validator");
+```
+
+Both entry points share one implementation and bank directory. Import from
+the package root for the public API.
+
 ## Usage
 
 ### Initialize the Validator

@@ -33,6 +33,9 @@ jobs:
       - name: Check emitted declarations without source aliases
         run: npm run check:declarations
 
+      - name: Check CommonJS and ESM entry points
+        run: npm run check:modules
+
   test:
     name: Jest Tests
     runs-on: ubuntu-latest

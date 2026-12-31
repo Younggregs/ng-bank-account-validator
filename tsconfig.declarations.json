@@ -7,5 +7,5 @@
     "skipLibCheck": false,
     "types": []
   },
-  "include": ["dist/**/*.d.ts", "tests/types/**/*.ts"]
+  "include": ["dist/**/*.d.ts", "dist/**/*.d.mts", "tests/types/**/*.ts", "tests/types/**/*.mts"]
 }
