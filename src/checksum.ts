@@ -10,13 +10,18 @@ export function isNubanCode(value: unknown): value is string {
   return typeof value === "string" && /^(?:000\d{3}|9\d{5})$/.test(value);
 }
 
-// CBN revised NUBAN standard, section 3.1. The first 15 digits exclude the check digit.
-function checkDigit(serial: string, nubanCode: string): number {
-  const digits = nubanCode + serial;
+// The six-digit prefix spans two full 3,7,3 cycles, so the serial starts
+// at the same weight. Inputs are validated ASCII digits before summing.
+function weightedSum(digits: string, length: number): number {
   let sum = 0;
-  for (let i = 0; i < digits.length; i++) {
-    sum += Number(digits[i]) * weights[i % weights.length];
+  for (let i = 0; i < length; i++) {
+    sum += (digits.charCodeAt(i) - 48) * weights[i % weights.length];
   }
+  return sum;
+}
+
+function checkDigit(serialSum: number, nubanCode: string): number {
+  const sum = serialSum + weightedSum(nubanCode, nubanCode.length);
   return (10 - (sum % 10)) % 10;
 }
 
@@ -30,17 +35,19 @@ export function generateCheckDigit(serial: string, nubanCode: string): number {
   if (!isNubanCode(nubanCode)) {
     throw new TypeError("Expected a six-digit NUBAN prefix starting with 000 or 9");
   }
-  return checkDigit(serial, nubanCode);
+  return checkDigit(weightedSum(serial, NUBAN_SERIAL_CODE_LENGTH), nubanCode);
 }
 
 /** Compare the check digit offline. Invalid input returns false. */
 export function validateChecksum(accountNumber: string, nubanCode: string): boolean {
   if (!isAccountNumber(accountNumber) || !isNubanCode(nubanCode)) return false;
-  return matchesChecksum(accountNumber, nubanCode);
+  const sum = weightedSum(accountNumber, NUBAN_SERIAL_CODE_LENGTH);
+  return checkDigit(sum, nubanCode) === Number(accountNumber[NUBAN_SERIAL_CODE_LENGTH]);
 }
 
-// Directory searches validate the account once before checking many prefixes.
-export function matchesChecksum(accountNumber: string, nubanCode: string): boolean {
-  const serial = accountNumber.slice(0, NUBAN_SERIAL_CODE_LENGTH);
-  return checkDigit(serial, nubanCode) === Number(accountNumber[NUBAN_SERIAL_CODE_LENGTH]);
+// Reuse the serial sum and check digit for every bank in one directory lookup.
+export function createChecksumMatcher(accountNumber: string) {
+  const sum = weightedSum(accountNumber, NUBAN_SERIAL_CODE_LENGTH);
+  const digit = Number(accountNumber[NUBAN_SERIAL_CODE_LENGTH]);
+  return (nubanCode: string) => checkDigit(sum, nubanCode) === digit;
 }

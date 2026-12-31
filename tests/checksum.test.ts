@@ -68,3 +68,24 @@ describe("offline checksum API", () => {
     expect(validateChecksum("0000014579", "000016")).toBe(false);
   });
 });
+
+describe("directory checksum matching", () => {
+  it.each(["000000000", "123456789", "987654321"])(
+    "matches individual checks for every final digit of %s",
+    serial => {
+      const banks = Nuban.banks.filter(bank => bank.nubanCode && !bank.historicalReason);
+      for (let digit = 0; digit < 10; digit++) {
+        const account = serial + digit;
+        const expected = banks.filter(bank => validateChecksum(account, bank.nubanCode!));
+        expect(Nuban.getPossibleNubanBanks(account, banks)).toEqual(expected);
+      }
+    }
+  );
+
+  it("reads changed custom prefixes on subsequent lookups", () => {
+    const bank = { id: 1, name: "Example", slug: "example", code: "000016", nubanCode: "000011" };
+    expect(Nuban.getPossibleNubanBanks("0000014579", [bank])).toEqual([bank]);
+    bank.nubanCode = "000016";
+    expect(Nuban.getPossibleNubanBanks("0000014579", [bank])).toEqual([]);
+  });
+});
