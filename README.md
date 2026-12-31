@@ -23,6 +23,9 @@ automatically. You can also pass an explicit code from the provider's directory.
 
 ## Installation
 
+Requires Node.js 22 or newer. CI checks Node.js 22, 24 and 26.
+For production, use a maintained [Node.js LTS release](https://github.com/nodejs/Release#release-schedule).
+
 ```bash
 npm install ng-bank-account-validator
 ```

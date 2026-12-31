@@ -11,7 +11,11 @@ permissions:
 
 jobs:
   build:
-    name: TypeScript Build
+    name: Build and test on Node.js ${{ matrix.node }}
+    strategy:
+      fail-fast: false
+      matrix:
+        node: [22, 24, 26]
     runs-on: ubuntu-latest
 
     steps:
@@ -21,37 +25,17 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: "22"
+          node-version: ${{ matrix.node }}
           cache: "npm"
 
-      - name: Install dependencies
+      - name: Install dependencies and build via prepare
         run: npm ci
-
-      - name: Build package
-        run: npm run build
 
       - name: Check emitted declarations without source aliases
         run: npm run check:declarations
 
       - name: Check CommonJS and ESM entry points
         run: npm run check:modules
-
-  test:
-    name: Jest Tests
-    runs-on: ubuntu-latest
-
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: "22"
-          cache: "npm"
-
-      - name: Install dependencies
-        run: npm ci
 
       - name: Run tests
         run: npm run test:coverage -- --ci
