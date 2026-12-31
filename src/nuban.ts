@@ -35,7 +35,8 @@ export class Nuban {
   }
 
   /**
-   * Create a client for provider lookups.
+   * Create a server-side client for provider lookups.
+   * The client retains the secret key. Never log or serialize it.
    * @param apiKey - Provider secret key containing only visible ASCII characters.
    * @param paymentProvider - Paystack or Flutterwave.
    * @param options - Default request timeout in milliseconds (10,000 by default).
