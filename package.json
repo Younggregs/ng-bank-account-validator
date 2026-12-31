@@ -2,6 +2,9 @@
   "name": "ng-bank-account-validator",
   "version": "1.0.3",
   "description": "Verify nigerian NUBAN bank accounts",
+  "engines": {
+    "node": ">=22"
+  },
   "type": "commonjs",
   "main": "./dist/index.js",
   "module": "./dist/index.mjs",
