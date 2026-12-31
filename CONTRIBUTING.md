@@ -36,6 +36,16 @@ The published package still supports Node.js 22 and newer.
   git commit -m "Add new feature for X"
   ```
 
+## Reviewing CI coverage
+
+CI checks Node.js 22, 24 and 26. Each job reports coverage in the run summary.
+Download the corresponding coverage artifact within seven days and open
+`lcov-report/index.html` for file-level results. Reports remain available
+when Jest produces coverage but a threshold fails.
+
+Run `npm run test:coverage` followed by `node scripts/coverage-summary.mjs`
+to reproduce the table locally.
+
 ## Submitting a Pull Request (PR)
 
 1. **Push Your Changes**:
