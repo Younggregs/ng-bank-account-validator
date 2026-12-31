@@ -49,19 +49,52 @@ the package root for the public API.
 
 ## Usage
 
-### Initialize the Validator
+### API key security
 
-```typescript
-import { Nuban, PaymentProvider } from "ng-bank-account-validator";
+**Run provider lookups on your server.** Keep secret keys out of browser
+bundles, mobile apps and public environment variables. Static methods such
+as `Nuban.validateChecksum` and `Nuban.searchBanks` run offline without a key.
 
-// Pass the chosen provider's secret key from your server configuration.
-export function createClient(apiKey: string, provider = PaymentProvider.PAYSTACK) {
-  return new Nuban(apiKey, provider);
+Inject the chosen provider's secret key through your server environment
+or secrets manager. This Node.js example reads only the selected key.
+The variable names are application conventions. The package does not
+read environment variables automatically.
+
+```javascript
+const { Nuban, PaymentProvider } = require("ng-bank-account-validator");
+
+function createClient(provider) {
+  const keyName = {
+    [PaymentProvider.PAYSTACK]: "PAYSTACK_SECRET_KEY",
+    [PaymentProvider.FLUTTERWAVE]: "FLUTTERWAVE_SECRET_KEY",
+  }[provider];
+  if (!keyName) throw new Error("Unsupported provider");
+  const key = process.env[keyName];
+  if (!key) throw new Error(`Missing ${keyName}`);
+  return new Nuban(key, provider);
 }
+
+const client = createClient(PaymentProvider.PAYSTACK);
 ```
 
-Use `PaymentProvider.FLUTTERWAVE` for Flutterwave. Static methods work
-without credentials or a client instance.
+Use test credentials during development. Keep local environment files out
+of version control. If a key leaks, revoke it with the provider, replace it
+in your server configuration and redeploy. Review provider activity for
+unexpected requests. See [Paystack authentication](https://paystack.com/docs/api/authentication/)
+and [Flutterwave best practices](https://developer.flutterwave.com/v3.0/docs/best-practices).
+
+### Protect lookup data
+
+- Authenticate callers, check their permissions and rate-limit your lookup
+  endpoint. Return only the fields the caller needs.
+- Never log or serialize a client instance. It holds the secret key.
+  Redact the `Authorization` header in logs and traces.
+- Paystack account queries include the account number in the URL.
+  Flutterwave sends it in the request body. Avoid recording full URLs,
+  bodies or results, which can include account names. For failed lookups,
+  log the provider and `errorCode` instead.
+- Collect only the first six digits for `resolveCardBin`. Never send a full
+  card number, CVV or PIN to a BIN lookup endpoint.
 
 ### Runtime input validation
 
