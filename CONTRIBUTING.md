@@ -61,6 +61,28 @@ Run `npm run check:release` for the full local release checks, including
 lint, formatting, type checks and test coverage. npm runs this command through
 `prepublishOnly` before publishing. Neither check command publishes a release.
 
+## Recording release notes
+
+For a user-facing change, run `npm run changeset` and commit the generated
+Markdown file in `.changeset/` with your PR. Describe what changed and any
+migration steps. Choose `patch` for compatible fixes, `minor` for compatible
+features or `major` for breaking changes. Internal tooling and documentation
+edits can skip this step. CI tries applying pending notes in a disposable checkout.
+
+## Preparing a release
+
+1. Start a release branch from an up-to-date local `main` with a clean working tree.
+2. Run `npm run release:status` to preview the next version and included notes.
+   If there are no pending notes, stop here.
+3. Run `npm run release:prepare` once. Changesets combines the notes into one
+   version bump using the highest requested change level, updates `package.json`,
+   writes `CHANGELOG.md` and removes the consumed notes. npm updates the lockfile.
+4. Review the changelog and both package files. Run `npm run check:release`,
+   then commit the generated changes including the deleted notes in a release PR.
+
+These commands do not create tags or publish to npm. Publishing remains a
+separate maintainer action after review.
+
 ## Submitting a Pull Request (PR)
 
 1. **Push Your Changes**:

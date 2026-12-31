@@ -72,3 +72,8 @@ jobs:
             coverage/coverage-summary.json
           retention-days: 7
           if-no-files-found: error
+
+      # Exercise pending release notes only in the disposable checkout.
+      - name: Validate pending changesets
+        if: matrix.node == 26
+        run: npm run changeset -- version --allow-no-changes
