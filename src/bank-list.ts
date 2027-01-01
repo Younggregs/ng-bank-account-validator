@@ -42,6 +42,7 @@ export type GetBanksOptions =
   | (RequestOptions & { mode?: "hybrid"; forceRefresh?: boolean });
 
 export type BankListWarning = Readonly<{
+  errorCode?: ValidationErrorCode;
   code: "STALE_CACHE" | "BUNDLED_FALLBACK" | "INCOMPLETE_SNAPSHOT" | "MAPPING_CONFLICT";
   message: string;
 }>;

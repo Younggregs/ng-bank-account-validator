@@ -60,3 +60,8 @@ const conflict: api.EnrichedBank = {
 const directoryClient = new Nuban("dummy", api.PaymentProvider.PAYSTACK);
 const snapshot: Promise<cjs.BankListResponse> = directoryClient.getBanks({ mode: "hybrid" });
 directoryClient.getBanks().then(inspect);
+
+const policy: api.BankCacheOptions = { ttlMs: 60000, maxAgeMs: 3600000 };
+const cachedClient = new cjs.Nuban("dummy", api.PaymentProvider.FLUTTERWAVE, { bankCache: policy });
+cachedClient.clearBankCache();
+cachedClient.getBanks({ forceRefresh: true });

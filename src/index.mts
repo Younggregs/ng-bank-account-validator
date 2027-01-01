@@ -17,6 +17,7 @@ export type {
   Bank,
   BankSearchOptions,
   CardBinResponse,
+  BankCacheOptions,
   NubanOptions,
   ReadonlyBank,
   RequestOptions,
