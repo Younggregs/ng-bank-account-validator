@@ -1,3 +1,6 @@
+import { BankMappingStatus, type ProviderBank, type EnrichedBank } from "./bank-list";
+import type { ReadonlyBank } from "./types";
+
 import { createChecksumMatcher, isAccountNumber, isNubanCode } from "./checksum";
 import { BankProperty, PaymentProvider, type Bank } from "./types";
 
@@ -19,26 +22,67 @@ export function hasBankFields(bank: Bank): boolean {
   );
 }
 
-export function getPossibleNubanBanks(accountNumber: string, banks: readonly Bank[]): Bank[] {
+export type BankEntry = ReadonlyBank | ProviderBank | EnrichedBank;
+export type BankResult<T> = T extends Bank ? ReadonlyBank : T;
+
+// Keep the original row for display and routing. Only consistent verified
+// listings can contribute directory metadata.
+export function describeBank(entry: BankEntry) {
+  if (!entry || typeof entry !== "object") return;
+  if (!("providerCode" in entry)) {
+    return hasBankFields(entry) ? { bank: entry, listing: undefined } : undefined;
+  }
+  if (
+    !Object.values(PaymentProvider).includes(entry.provider) ||
+    !isProviderCode(entry.providerCode) ||
+    typeof entry.name !== "string" ||
+    !entry.name.trim()
+  )
+    return;
+  const bank =
+    "mappingStatus" in entry &&
+    entry.mappingStatus === BankMappingStatus.VERIFIED &&
+    entry.bank &&
+    getProviderBankCode(entry.bank, entry.provider) === entry.providerCode
+      ? entry.bank
+      : undefined;
+  return { bank, listing: entry };
+}
+
+export function accountCode(entry: BankEntry, provider: PaymentProvider) {
+  const view = describeBank(entry);
+  if (!view) return;
+  const { bank, listing } = view;
+  if (bank) return getProviderBankCode(bank, provider);
+  if (
+    listing?.provider === provider &&
+    (!("mappingStatus" in listing) || listing.mappingStatus === BankMappingStatus.UNMAPPED)
+  )
+    return listing.providerCode;
+}
+
+export function getPossibleNubanBanks(
+  accountNumber: string,
+  banks: readonly BankEntry[]
+): BankEntry[] {
   if (!isAccountNumber(accountNumber) || !Array.isArray(banks)) {
     return [];
   }
 
   const matches = createChecksumMatcher(accountNumber);
-  return banks.filter(
-    (bank) =>
-      isNubanCode(bank?.nubanCode) &&
-      !bank.historicalReason &&
-      hasBankFields(bank) &&
-      matches(bank.nubanCode)
-  );
+  return banks.filter((entry) => {
+    const bank = describeBank(entry)?.bank;
+    return (
+      !!bank && isNubanCode(bank.nubanCode) && !bank.historicalReason && matches(bank.nubanCode)
+    );
+  });
 }
 
 export function rankBanks(
-  banks: readonly Bank[],
+  banks: readonly BankEntry[],
   weightedBanks: readonly Bank[],
   weightsBySlug: Readonly<Record<string, number>>
-): Bank[] {
+): BankEntry[] {
   if (!Array.isArray(banks)) return [];
 
   const defaults = new Map(weightedBanks.map((bank) => [bank.slug, bank.weight]));
@@ -55,14 +99,19 @@ export function rankBanks(
     return 0;
   };
 
-  return banks
-    .filter(hasBankFields)
-    .map((bank) => ({ bank, weight: score(bank) }))
-    .sort(
-      (a, b) =>
-        Number(!!a.bank.historicalReason) - Number(!!b.bank.historicalReason) || b.weight - a.weight
-    )
-    .map((entry) => entry.bank);
+  const ranked = [];
+  for (const entry of banks) {
+    const view = describeBank(entry);
+    if (!view) continue;
+    ranked.push({
+      entry,
+      historical: Number(!!view.bank?.historicalReason),
+      weight: view.bank ? score(view.bank) : 0,
+    });
+  }
+  return ranked
+    .sort((a, b) => a.historical - b.historical || b.weight - a.weight)
+    .map((item) => item.entry);
 }
 
 export function getProviderBankCode(

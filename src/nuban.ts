@@ -1,3 +1,4 @@
+import type { BankEntry, BankResult } from "./bank-directory";
 import { BankCache } from "./bank-cache";
 import { retrieveBanks } from "./retrieve-banks";
 import type { BankListResponse, GetBanksOptions } from "./bank-list";
@@ -101,7 +102,7 @@ export class Nuban {
    */
   async validateAccount(
     accountNumber: string,
-    bankCode: string | Bank,
+    bankCode: string | BankEntry,
     options: RequestOptions = {}
   ): Promise<AccountValidationResponse> {
     try {
@@ -119,14 +120,14 @@ export class Nuban {
       const code =
         typeof bankCode === "string"
           ? bankCode
-          : Nuban.getProviderBankCode(bankCode, this.paymentProvider);
+          : directory.accountCode(bankCode, this.paymentProvider);
       if (code === null) {
         return failure(
           ValidationErrorCode.BANK_NOT_SUPPORTED,
           "Bank is unsupported by this provider"
         );
       }
-      if (code === undefined && typeof bankCode !== "string" && directory.hasBankFields(bankCode)) {
+      if (code === undefined && typeof bankCode !== "string" && directory.describeBank(bankCode)) {
         return failure(
           ValidationErrorCode.BANK_CODE_UNAVAILABLE,
           "No verified code for this bank. Pass a code from the provider directory."
@@ -212,10 +213,15 @@ export class Nuban {
    * @example
    * Nuban.getPossibleNubanBanks("0000014579", Nuban.weightedBanks);
    */
+  static getPossibleNubanBanks<T extends readonly BankEntry[]>(
+    accountNumber: string,
+    banks: T
+  ): BankResult<T[number]>[];
+  static getPossibleNubanBanks(accountNumber: string, banks?: readonly Bank[]): ReadonlyBank[];
   static getPossibleNubanBanks(
     accountNumber: string,
-    banks: readonly Bank[] = Nuban.banks
-  ): ReadonlyBank[] {
+    banks: readonly BankEntry[] = Nuban.banks
+  ): BankEntry[] {
     return directory.getPossibleNubanBanks(accountNumber, banks);
   }
 
@@ -224,10 +230,18 @@ export class Nuban {
    * Per-slug overrides take precedence over explicit and bundled weights.
    * Equal scores retain input order. Historical banks always come last.
    */
+  static rankBanks<T extends readonly BankEntry[]>(
+    banks: T,
+    weightsBySlug?: Readonly<Record<string, number>>
+  ): BankResult<T[number]>[];
   static rankBanks(
-    banks: readonly Bank[] = Nuban.banks,
+    banks?: readonly Bank[],
+    weightsBySlug?: Readonly<Record<string, number>>
+  ): ReadonlyBank[];
+  static rankBanks(
+    banks: readonly BankEntry[] = Nuban.banks,
     weightsBySlug: Readonly<Record<string, number>> = {}
-  ): ReadonlyBank[] {
+  ): BankEntry[] {
     return directory.rankBanks(banks, Nuban.weightedBanks, weightsBySlug);
   }
 
@@ -245,7 +259,19 @@ export class Nuban {
   }
 
   /** Search names, aliases, slugs and exact codes. Use an empty query to filter only. */
-  static searchBanks(query = "", options: BankSearchOptions = {}): ReadonlyBank[] {
+  static searchBanks<T extends readonly BankEntry[]>(
+    query: string | undefined,
+    options: BankSearchOptions<T> & { banks: T }
+  ): BankResult<T[number]>[];
+  static searchBanks(query?: string, options?: BankSearchOptions<readonly Bank[]>): ReadonlyBank[];
+  static searchBanks(
+    query?: string,
+    options?: BankSearchOptions<readonly BankEntry[]>
+  ): BankEntry[];
+  static searchBanks(
+    query = "",
+    options: BankSearchOptions<readonly BankEntry[]> = {}
+  ): BankEntry[] {
     return searchBanks(query, options, Nuban.banks);
   }
 
