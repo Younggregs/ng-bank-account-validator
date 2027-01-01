@@ -334,6 +334,33 @@ or IDs can produce `AMBIGUOUS` listings. Changed codes, unrecognized renames
 and historical matches can produce `CONFLICT`. Review these before routing.
 Check `metadata.mappingCounts` and `metadata.warnings` for details.
 
+### Search and select provider banks
+
+Pass the returned rows through search, ranking and checksum matching. These
+helpers preserve each original row, including its provider and mapping status.
+
+```typescript
+import { Nuban } from "ng-bank-account-validator";
+
+export async function choices(client: Nuban, query: string, account: string) {
+  const result = await client.getBanks();
+  if (!result.status) throw new Error(result.errorCode);
+  const manual = Nuban.rankBanks(Nuban.searchBanks(query, { banks: result.data }));
+  return { manual, possible: Nuban.getPossibleNubanBanks(account, manual) };
+}
+```
+
+Provider filters select the listing's source. Live rows and unmapped banks
+remain searchable by name and exact provider code. Only verified hybrid rows
+gain canonical names, aliases, slug weights and checksum prefixes. Rows
+without metadata score zero and keep their relative order.
+
+Pass a selected row to `client.validateAccount(account, row)`. Live and
+`UNMAPPED` rows work only with their source provider. Live mode skips conflict
+checks. Verified rows can use another provider's explicit mapping.
+`CONFLICT` and `AMBIGUOUS` rows fail locally with `BANK_CODE_UNAVAILABLE`.
+Passing a string sends that code unchanged.
+
 ### Hybrid cache and fallback
 
 Reuse a client to share its in-memory hybrid snapshot. Live mode always
@@ -389,10 +416,11 @@ also accepts an optional `signal` of type `AbortSignal`.
 - `clearBankCache(): void`
 
 - `getBanks(options?: GetBanksOptions): Promise<BankListResponse>`
-- `validateAccount(accountNumber: string, bankCode: string | Bank, options?: RequestOptions): Promise<AccountValidationResponse>`
+- `validateAccount(accountNumber: string, bankCode: string | Bank | ProviderBank | EnrichedBank, options?: RequestOptions): Promise<AccountValidationResponse>`
 - `resolveCardBin(firstSixDigits: string, options?: RequestOptions): Promise<CardBinResponse>`
 - `static generateCheckDigit(serial: string, nubanCode: string): number`
 - `static validateChecksum(accountNumber: string, nubanCode: string): boolean`
+- Search, ranking and checksum methods also accept provider and enriched lists and return rows of the supplied type. The bundled signatures follow.
 - `static getPossibleNubanBanks(accountNumber: string, banks?: readonly Bank[]): ReadonlyBank[]`
 - `static searchBanks(query?: string, options?: BankSearchOptions): ReadonlyBank[]`
 - `static rankBanks(banks?: readonly Bank[], weightsBySlug?: Readonly<Record<string, number>>): ReadonlyBank[]`

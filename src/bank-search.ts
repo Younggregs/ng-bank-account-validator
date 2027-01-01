@@ -1,10 +1,15 @@
-import { getProviderBankCode, hasBankFields, isProviderCode } from "./bank-directory";
+import {
+  getProviderBankCode,
+  describeBank,
+  type BankEntry,
+  isProviderCode,
+} from "./bank-directory";
 import { isNubanCode } from "./checksum";
 import { type Bank, PaymentProvider } from "./types";
 
-export interface BankSearchOptions {
+export interface BankSearchOptions<T extends readonly BankEntry[] = readonly Bank[]> {
   /** Supply a shortlist, ranked list, or checksum matches instead of the full directory. */
-  banks?: readonly Bank[];
+  banks?: T;
   provider?: PaymentProvider;
   includeHistorical?: boolean;
   hasNubanCode?: boolean;
@@ -23,9 +28,9 @@ function matchesCode(bank: Bank, query: string, providerCode?: string): boolean 
 
 export function searchBanks(
   query: string,
-  options: BankSearchOptions,
+  options: BankSearchOptions<readonly BankEntry[]>,
   directory: readonly Bank[]
-): Bank[] {
+): BankEntry[] {
   if (
     typeof query !== "string" ||
     !options ||
@@ -49,28 +54,36 @@ export function searchBanks(
   const term = normalizeBankName(raw);
   if (raw && !term) return [];
 
-  const exact: Bank[] = [];
-  const partial: Bank[] = [];
-  for (const bank of banks) {
-    if (!hasBankFields(bank) || (bank.historicalReason && !includeHistorical)) continue;
-    if (hasNubanCode !== undefined && isNubanCode(bank.nubanCode) !== hasNubanCode) continue;
+  const exact: BankEntry[] = [];
+  const partial: BankEntry[] = [];
+  for (const entry of banks) {
+    const view = describeBank(entry);
+    if (!view) continue;
+    const { bank, listing } = view;
+    if (bank?.historicalReason && !includeHistorical) continue;
+    if (hasNubanCode !== undefined && isNubanCode(bank?.nubanCode) !== hasNubanCode) continue;
     let providerCode: string | undefined;
     if (provider !== undefined) {
-      const code = getProviderBankCode(bank, provider);
+      if (listing && listing.provider !== provider) continue;
+      const code = listing?.providerCode ?? (bank && getProviderBankCode(bank, provider));
       if (!code) continue;
       providerCode = code;
     }
 
-    if (!term || matchesCode(bank, raw, providerCode)) {
-      exact.push(bank);
+    if (
+      !term ||
+      listing?.providerCode.toLowerCase() === raw ||
+      (bank && matchesCode(bank, raw, providerCode))
+    ) {
+      exact.push(entry);
       continue;
     }
-    const aliases = Array.isArray(bank.aliases) ? bank.aliases : [];
-    const names = [bank.name, bank.slug, ...aliases]
+    const aliases = Array.isArray(bank?.aliases) ? bank.aliases : [];
+    const names = [entry.name, bank?.name, bank?.slug, ...aliases]
       .filter((name) => typeof name === "string")
       .map(normalizeBankName);
-    if (names.includes(term)) exact.push(bank);
-    else if (names.some((name) => name.includes(term))) partial.push(bank);
+    if (names.includes(term)) exact.push(entry);
+    else if (names.some((name) => name.includes(term))) partial.push(entry);
   }
   return exact.concat(partial).slice(0, limit);
 }
