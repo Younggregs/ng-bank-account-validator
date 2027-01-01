@@ -9,7 +9,7 @@ export interface RequestOptions extends NubanOptions {
   signal?: AbortSignal;
 }
 
-function isOptions(value: unknown): boolean {
+export function isOptions(value: unknown): boolean {
   return (
     value !== null &&
     typeof value === "object" &&

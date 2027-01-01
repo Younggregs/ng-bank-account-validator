@@ -56,3 +56,7 @@ const conflict: api.EnrichedBank = {
   mappingStatus: api.BankMappingStatus.AMBIGUOUS,
   bank,
 };
+
+const directoryClient = new Nuban("dummy", api.PaymentProvider.PAYSTACK);
+const snapshot: Promise<cjs.BankListResponse> = directoryClient.getBanks({ mode: "hybrid" });
+directoryClient.getBanks().then(inspect);
