@@ -1,3 +1,4 @@
+import { flutterwaveBanks } from "./banks";
 import { CARD_BIN_URL, VALIDATION_URL } from "../constants";
 import { CardType } from "../types";
 import { brand, clean, funding } from "./card-fields";
@@ -8,6 +9,7 @@ export const flutterwave: ProviderAdapter = {
   success: "success",
   failure: "error",
 
+  listBanks: flutterwaveBanks,
   accountRequest(accountNumber, bankCode) {
     return {
       url: VALIDATION_URL.FLUTTERWAVE,

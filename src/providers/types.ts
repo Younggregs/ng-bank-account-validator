@@ -1,9 +1,15 @@
+import type { ProviderBank } from "../bank-list";
+import type { HttpClient, RequestOptions } from "../http";
 import type { CardBrand, CardType } from "../types";
 
 export interface ProviderAdapter {
   readonly name: string;
   readonly success: boolean | string;
   readonly failure: boolean | string;
+  listBanks(
+    client: Pick<HttpClient, "requestJson">,
+    options?: RequestOptions
+  ): Promise<readonly ProviderBank[]>;
   accountRequest(
     accountNumber: string,
     bankCode: string
