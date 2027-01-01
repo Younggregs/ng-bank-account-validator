@@ -302,6 +302,38 @@ console.log(bank?.name); // GUARANTY TRUST BANK
 `CODE` and `SLUG` search `Nuban.banks`. `OLD_CODE` searches only
 `Nuban.weightedBanks`. A missing record returns `undefined`.
 
+### Retrieve provider bank lists
+
+Call `client.getBanks()` on your server. The default `hybrid` mode keeps the
+provider's display name and routing code. Only a verified identity receives
+a nested `bank` with SDK metadata. A listing alone cannot guarantee account
+resolution or transfer support.
+
+```typescript
+import { BankMappingStatus, BankRetrievalMode, type Nuban } from "ng-bank-account-validator";
+
+export async function verifiedChoices(client: Nuban) {
+  const result = await client.getBanks({ mode: "hybrid" });
+  if (!result.status) throw new Error(result.errorCode);
+  if (result.mode !== BankRetrievalMode.HYBRID) throw new Error("Expected hybrid mode");
+  return result.data.flatMap((row) =>
+    row.mappingStatus === BankMappingStatus.VERIFIED
+      ? [{ name: row.name, code: row.providerCode, slug: row.bank.slug }]
+      : []
+  );
+}
+```
+
+Use `live` for fresh normalized provider listings without enrichment and
+`offline` for the full bundled directory including historical entries.
+Use `Nuban.banks` directly when you have no credentials. Online modes accept
+`signal` and `timeoutMs` per HTTP request. A failed page fails the lookup.
+
+Hybrid responses preserve unmatched listings as `UNMAPPED`. Shared codes
+or IDs can produce `AMBIGUOUS` listings. Changed codes, unrecognized renames
+and historical matches can produce `CONFLICT`. Review these before routing.
+Check `metadata.mappingCounts` and `metadata.warnings` for details.
+
 ## API Reference
 
 ### `class Nuban`
@@ -315,6 +347,7 @@ also accepts an optional `signal` of type `AbortSignal`.
 
 #### Methods
 
+- `getBanks(options?: GetBanksOptions): Promise<BankListResponse>`
 - `validateAccount(accountNumber: string, bankCode: string | Bank, options?: RequestOptions): Promise<AccountValidationResponse>`
 - `resolveCardBin(firstSixDigits: string, options?: RequestOptions): Promise<CardBinResponse>`
 - `static generateCheckDigit(serial: string, nubanCode: string): number`

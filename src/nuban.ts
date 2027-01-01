@@ -1,3 +1,5 @@
+import { retrieveBanks } from "./retrieve-banks";
+import type { BankListResponse, GetBanksOptions } from "./bank-list";
 import { searchBanks, type BankSearchOptions } from "./bank-search";
 import * as directory from "./bank-directory";
 import { generateCheckDigit, isAccountNumber, validateChecksum } from "./checksum";
@@ -59,6 +61,18 @@ export class Nuban {
 
     this.http = new HttpClient(apiKey, options);
     this.paymentProvider = paymentProvider;
+  }
+
+  /**
+   * Return bundled banks offline, normalized provider listings live, or enriched
+   * provider listings in hybrid mode (default). Only verified rows carry a bank.
+   */
+  async getBanks(options: GetBanksOptions = {}): Promise<BankListResponse> {
+    try {
+      return await retrieveBanks(this.http, this.paymentProvider, options);
+    } catch (error) {
+      return requestFailure(error, "Bank retrieval failed");
+    }
   }
 
   /**
