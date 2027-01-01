@@ -1,3 +1,4 @@
+import { BankCache } from "./bank-cache";
 import { retrieveBanks } from "./retrieve-banks";
 import type { BankListResponse, GetBanksOptions } from "./bank-list";
 import { searchBanks, type BankSearchOptions } from "./bank-search";
@@ -23,6 +24,7 @@ import {
  * Check NUBANs offline or resolve accounts and card BINs through a provider.
  */
 export class Nuban {
+  private readonly bankCache: BankCache;
   private readonly http: HttpClient;
   private readonly paymentProvider: PaymentProvider;
   static readonly banks = NIGERIAN_BANKS;
@@ -61,6 +63,12 @@ export class Nuban {
 
     this.http = new HttpClient(apiKey, options);
     this.paymentProvider = paymentProvider;
+    this.bankCache = new BankCache(options.bankCache);
+  }
+
+  /** Discard this client's hybrid snapshot and detach outstanding refreshes. */
+  clearBankCache(): void {
+    this.bankCache.clear();
   }
 
   /**
@@ -69,7 +77,7 @@ export class Nuban {
    */
   async getBanks(options: GetBanksOptions = {}): Promise<BankListResponse> {
     try {
-      return await retrieveBanks(this.http, this.paymentProvider, options);
+      return await retrieveBanks(this.http, this.paymentProvider, options, this.bankCache);
     } catch (error) {
       return requestFailure(error, "Bank retrieval failed");
     }

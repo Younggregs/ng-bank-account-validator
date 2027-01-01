@@ -1,11 +1,19 @@
 import { httpError, RequestError, ValidationErrorCode } from "./errors";
 
+export interface BankCacheOptions {
+  /** Freshness window, default 24 hours. */
+  ttlMs?: number;
+  /** Maximum age since successful retrieval, default seven days. */
+  maxAgeMs?: number;
+}
+
 export interface NubanOptions {
+  bankCache?: false | BankCacheOptions;
   /** Request timeout in milliseconds. Defaults to 10,000. */
   timeoutMs?: number;
 }
 
-export interface RequestOptions extends NubanOptions {
+export interface RequestOptions extends Pick<NubanOptions, "timeoutMs"> {
   signal?: AbortSignal;
 }
 
@@ -37,6 +45,9 @@ function checkTimeout(timeoutMs: number): number {
   return timeoutMs;
 }
 
+export const cancelled = () =>
+  new RequestError(ValidationErrorCode.REQUEST_CANCELLED, "Request cancelled");
+
 export class HttpClient {
   private readonly timeoutMs: number;
 
@@ -49,11 +60,7 @@ export class HttpClient {
     this.timeoutMs = checkTimeout(timeoutMs);
   }
 
-  async requestJson(
-    url: string,
-    options: RequestOptions,
-    body?: Record<string, string>
-  ): Promise<unknown> {
+  validateRequest(options: RequestOptions) {
     if (!isOptions(options)) {
       throw new RequestError(
         ValidationErrorCode.INVALID_REQUEST_OPTIONS,
@@ -75,10 +82,18 @@ export class HttpClient {
       }
       throw error;
     }
-    const cancelled = () =>
-      new RequestError(ValidationErrorCode.REQUEST_CANCELLED, "Request cancelled");
+
     if (signal?.aborted) throw cancelled();
 
+    return { timeoutMs, signal };
+  }
+
+  async requestJson(
+    url: string,
+    options: RequestOptions,
+    body?: Record<string, string>
+  ): Promise<unknown> {
+    const { timeoutMs, signal } = this.validateRequest(options);
     const controller = new AbortController();
     const cancel = () => controller.abort(cancelled());
     signal?.addEventListener("abort", cancel, { once: true });

@@ -6,7 +6,10 @@ import {
 } from "../src";
 import { reconcileBanks } from "../src/reconcile-banks";
 
-const client = new Nuban("dummy", Provider.FLUTTERWAVE);
+let client: Nuban;
+beforeEach(() => {
+  client = new Nuban("dummy", Provider.FLUTTERWAVE);
+});
 const kuda = { id: 22, name: "Kuda", code: "090267" };
 function respond(data: unknown[]) {
   return jest
@@ -159,6 +162,9 @@ test("rejects unsupported providers and propagates provider and cancellation err
     status: false,
     errorCode: "REQUEST_CANCELLED",
   });
-  expect(await client.getBanks()).toMatchObject({ status: false, errorCode: "INVALID_RESPONSE" });
+  expect(await client.getBanks({ mode: "live" })).toMatchObject({
+    status: false,
+    errorCode: "INVALID_RESPONSE",
+  });
   expect(fetch).toHaveBeenCalledTimes(1);
 });

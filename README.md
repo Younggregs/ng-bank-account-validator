@@ -327,12 +327,51 @@ export async function verifiedChoices(client: Nuban) {
 Use `live` for fresh normalized provider listings without enrichment and
 `offline` for the full bundled directory including historical entries.
 Use `Nuban.banks` directly when you have no credentials. Online modes accept
-`signal` and `timeoutMs` per HTTP request. A failed page fails the lookup.
+`signal` and `timeoutMs` per HTTP request. A failed page discards the entire refresh.
 
 Hybrid responses preserve unmatched listings as `UNMAPPED`. Shared codes
 or IDs can produce `AMBIGUOUS` listings. Changed codes, unrecognized renames
 and historical matches can produce `CONFLICT`. Review these before routing.
 Check `metadata.mappingCounts` and `metadata.warnings` for details.
+
+### Hybrid cache and fallback
+
+Reuse a client to share its in-memory hybrid snapshot. Live mode always
+fetches from the provider and never reads or replaces the hybrid cache.
+Offline mode uses the full bundled directory. No background polling runs.
+
+```typescript
+import { Nuban, PaymentProvider } from "ng-bank-account-validator";
+
+export async function refresh(apiKey: string) {
+  const client = new Nuban(apiKey, PaymentProvider.PAYSTACK, {
+    bankCache: { ttlMs: 86_400_000, maxAgeMs: 604_800_000 },
+  });
+  const result = await client.getBanks({ forceRefresh: true });
+  if (!result.status) throw new Error(result.errorCode);
+  if (result.metadata.isStale) console.warn(result.metadata.warnings);
+  return result;
+}
+```
+
+- By default a snapshot stays fresh for 24 hours. Its maximum age is seven
+  days from the successful fetch. Both options take nonnegative safe integers
+  in milliseconds with `ttlMs <= maxAgeMs`. Set `bankCache: false` to disable
+  snapshot storage.
+- Use `forceRefresh: true` to bypass a fresh snapshot. Concurrent hybrid
+  fetches with the same timeout share a request. Each caller can cancel
+  independently. The final cancellation aborts the underlying request.
+- Call `client.clearBankCache()` to drop the snapshot. Earlier requests can
+  finish for existing callers but cannot repopulate the cache.
+- On timeout, network failure, rate limiting, server errors or invalid responses,
+  hybrid mode returns the last acceptable snapshot or the bundled provider
+  mappings. Inspect `metadata.source`, `isStale`, `syncedAt` and
+  `warnings[].errorCode` before using a fallback. Bundled data has no sync time.
+  Authentication, permission and cancellation failures remain failures.
+- When a refresh loses at least half the previous entries within the maximum
+  age, the client returns the previous list with an `INCOMPLETE_SNAPSHOT`
+  warning. The next hybrid lookup retries. A second matching set of records
+  confirms the reduction even if the order changes.
 
 ## API Reference
 
@@ -342,10 +381,12 @@ Check `metadata.mappingCounts` and `metadata.warnings` for details.
 
 `new Nuban(apiKey: string, paymentProvider: PaymentProvider, options?: NubanOptions)`
 
-`NubanOptions` accepts an optional `timeoutMs`. Per-call `RequestOptions`
+`NubanOptions` accepts optional `timeoutMs` and `bankCache` settings. Per-call `RequestOptions`
 also accepts an optional `signal` of type `AbortSignal`.
 
 #### Methods
+
+- `clearBankCache(): void`
 
 - `getBanks(options?: GetBanksOptions): Promise<BankListResponse>`
 - `validateAccount(accountNumber: string, bankCode: string | Bank, options?: RequestOptions): Promise<AccountValidationResponse>`

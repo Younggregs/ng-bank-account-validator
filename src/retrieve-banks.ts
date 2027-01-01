@@ -1,3 +1,4 @@
+import type { BankCache } from "./bank-cache";
 import {
   BankRetrievalMode as Mode,
   type GetBanksOptions,
@@ -8,7 +9,7 @@ import { NIGERIAN_BANKS } from "./constants/banks";
 import { failure, ValidationErrorCode } from "./errors";
 import { isOptions, type HttpClient } from "./http";
 import { providers } from "./providers";
-import { reconcileBanks } from "./reconcile-banks";
+
 import { PaymentProvider } from "./types";
 
 function validOptions(options: GetBanksOptions): boolean {
@@ -26,7 +27,8 @@ function validOptions(options: GetBanksOptions): boolean {
 export async function retrieveBanks(
   http: HttpClient,
   provider: PaymentProvider,
-  options: GetBanksOptions
+  options: GetBanksOptions,
+  cache: BankCache
 ): Promise<BankListResponse> {
   if (!validOptions(options)) {
     return failure(ValidationErrorCode.INVALID_REQUEST_OPTIONS, "Invalid bank list options");
@@ -49,34 +51,26 @@ export async function retrieveBanks(
       }),
     });
   }
-  const rows = await providers[provider].listBanks(http, options);
-  const snapshot = {
-    source: "provider",
-    syncedAt: new Date().toISOString(),
-    isStale: false,
-    total: rows.length,
-  } as const;
-  if (options.mode === Mode.LIVE) {
-    return Object.freeze({
-      ...common,
-      mode: Mode.LIVE as const,
-      data: rows,
-      metadata: Object.freeze({ ...snapshot, warnings: Object.freeze(warnings) }),
-    });
-  }
-  const { data, mappingCounts } = reconcileBanks(rows);
-  if (mappingCounts.CONFLICT || mappingCounts.AMBIGUOUS) {
-    warnings.push(
-      Object.freeze({
-        code: "MAPPING_CONFLICT",
-        message: "Conflicting or ambiguous listings have no SDK metadata",
-      })
+  const adapter = providers[provider];
+  if (options.mode !== Mode.LIVE) {
+    return cache.get(
+      provider,
+      http.validateRequest(options),
+      options.forceRefresh === true,
+      (request) => adapter.listBanks(http, request)
     );
   }
+  const rows = await adapter.listBanks(http, options);
   return Object.freeze({
     ...common,
-    mode: Mode.HYBRID as const,
-    data,
-    metadata: Object.freeze({ ...snapshot, mappingCounts, warnings: Object.freeze(warnings) }),
+    mode: Mode.LIVE as const,
+    data: rows,
+    metadata: Object.freeze({
+      source: "provider" as const,
+      syncedAt: new Date().toISOString(),
+      isStale: false as const,
+      total: rows.length,
+      warnings: Object.freeze(warnings),
+    }),
   });
 }
