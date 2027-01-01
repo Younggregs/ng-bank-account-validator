@@ -19,6 +19,8 @@ export enum BankMappingStatus {
 export interface ProviderBank {
   readonly provider: PaymentProvider;
   readonly providerId?: string | number;
+  /** Provider classification when supplied, independent of routing capabilities. */
+  readonly providerType?: string;
   readonly providerCode: string;
   readonly name: string;
   readonly capabilities?: Readonly<Record<string, boolean>>;

@@ -1,3 +1,4 @@
+import { paystackBanks } from "./banks";
 import { CARD_BIN_URL, VALIDATION_URL } from "../constants";
 import { brand, clean, funding } from "./card-fields";
 import type { ProviderAdapter } from "./types";
@@ -7,6 +8,7 @@ export const paystack: ProviderAdapter = {
   success: true,
   failure: false,
 
+  listBanks: paystackBanks,
   accountRequest(accountNumber, bankCode) {
     const query = new URLSearchParams({ account_number: accountNumber, bank_code: bankCode });
     return { url: `${VALIDATION_URL.PAYSTACK}?${query}` };
