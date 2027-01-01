@@ -9,6 +9,8 @@ export {
   CardBrand,
   CardType,
   PaymentProvider,
+  BankRetrievalMode,
+  BankMappingStatus,
 } from "./index.js";
 export type {
   AccountValidationResponse,
@@ -18,4 +20,10 @@ export type {
   NubanOptions,
   ReadonlyBank,
   RequestOptions,
+  ProviderBank,
+  EnrichedBank,
+  GetBanksOptions,
+  BankListResponse,
+  BankListMetadata,
+  BankListWarning,
 } from "./index.js";

@@ -11,7 +11,7 @@ export interface BankSearchOptions {
   limit?: number;
 }
 
-function normalize(text: string): string {
+export function normalizeBankName(text: string): string {
   return text.toLowerCase().replace(/[^\p{L}\p{N}]/gu, "");
 }
 
@@ -46,7 +46,7 @@ export function searchBanks(
     return [];
 
   const raw = query.trim().toLowerCase();
-  const term = normalize(raw);
+  const term = normalizeBankName(raw);
   if (raw && !term) return [];
 
   const exact: Bank[] = [];
@@ -68,7 +68,7 @@ export function searchBanks(
     const aliases = Array.isArray(bank.aliases) ? bank.aliases : [];
     const names = [bank.name, bank.slug, ...aliases]
       .filter((name) => typeof name === "string")
-      .map(normalize);
+      .map(normalizeBankName);
     if (names.includes(term)) exact.push(bank);
     else if (names.some((name) => name.includes(term))) partial.push(bank);
   }
