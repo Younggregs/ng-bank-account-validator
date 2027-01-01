@@ -51,10 +51,10 @@ export const cancelled = () =>
 export class HttpClient {
   private readonly timeoutMs: number;
 
-  constructor(
-    private readonly apiKey: string,
-    options: NubanOptions
-  ) {
+  readonly #apiKey: string;
+
+  constructor(apiKey: string, options: NubanOptions) {
+    this.#apiKey = apiKey;
     if (!isOptions(options)) throw new TypeError("Expected a client options object");
     const { timeoutMs = 10_000 } = options;
     this.timeoutMs = checkTimeout(timeoutMs);
@@ -108,9 +108,10 @@ export class HttpClient {
 
     try {
       const response = await fetch(url, {
+        redirect: "error",
         method: body ? "POST" : "GET",
         headers: {
-          Authorization: `Bearer ${this.apiKey}`,
+          Authorization: `Bearer ${this.#apiKey}`,
           "Content-Type": "application/json",
         },
         body: body && JSON.stringify(body),

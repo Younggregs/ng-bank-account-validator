@@ -88,7 +88,8 @@ and [Flutterwave best practices](https://developer.flutterwave.com/v3.0/docs/bes
 - Authenticate callers, check their permissions and rate-limit your lookup
   endpoint. Return only the fields the caller needs.
 - Never log or serialize a client instance. It holds the secret key.
-  Redact the `Authorization` header in logs and traces.
+  The key is excluded from JSON serialization. Redact the `Authorization`
+  header in logs and traces. Provider requests reject HTTP redirects.
 - Paystack account queries include the account number in the URL.
   Flutterwave sends it in the request body. Avoid recording full URLs,
   bodies or results, which can include account names. For failed lookups,
@@ -360,6 +361,12 @@ Pass a selected row to `client.validateAccount(account, row)`. Live and
 checks. Verified rows can use another provider's explicit mapping.
 `CONFLICT` and `AMBIGUOUS` rows fail locally with `BANK_CODE_UNAVAILABLE`.
 Passing a string sends that code unchanged.
+
+Keep the provider list on the server. If a browser submits a selection,
+look up the matching row in your server-side snapshot and reject missing
+or duplicate matches. Do not trust client-supplied mapping statuses or
+nested bank records. If your application requires current availability,
+check `metadata.source` and `metadata.isStale` before accepting a selection.
 
 ### Hybrid cache and fallback
 
